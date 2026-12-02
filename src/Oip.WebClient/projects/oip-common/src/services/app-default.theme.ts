@@ -1,7 +1,19 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 import { primitive } from '@primeuix/themes/aura/base';
+import type { Preset } from '@primeuix/themes/types';
 import { AppThemePreset } from './theme-presets.token';
+
+/**
+ * Aura stays eager: it is the fallback preset and its primitive palette backs the color swatches
+ * shown before any other preset is resolved. Lara and Nora are loaded on demand, which keeps roughly
+ * 300 KB out of the initial bundle for applications that never switch away from the default theme.
+ */
+export const standardThemePresets: ReadonlyArray<AppThemePreset> = [
+  { id: 'Aura', label: 'Aura', preset: Aura as Preset },
+  { id: 'Lara', label: 'Lara', preset: () => import('@primeuix/themes/lara').then((m) => m.default as Preset) },
+  { id: 'Nora', label: 'Nora', preset: () => import('@primeuix/themes/nora').then((m) => m.default as Preset) }
+];
 
 export const defaultTheme: AppThemePreset[] = [
   {
@@ -44,5 +56,6 @@ export const defaultTheme: AppThemePreset[] = [
         950: '#09090b'
       }
     }
-  }
+  },
+  ...standardThemePresets
 ];

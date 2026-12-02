@@ -59,7 +59,7 @@ public class AppSettings : BaseAppSettings<AppSettings>, ISettings
     /// <summary>
     /// Keycloak synchronization settings
     /// </summary>
-    public KeycloakSyncSettings KeycloakSync { get; set; } = new();
+    public KeycloakSyncSettings KeycloakSync { get; set; } = new() { SyncOnStartup = false };
 
     /// <summary>
     /// User photo storage

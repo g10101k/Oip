@@ -63,6 +63,13 @@ type PrimeIconOption = {
           [ngModel]="moduleName" />
       </div>
 
+      @if (isLink) {
+        <div class="flex items-center gap-4 mb-4">
+          <label class="font-semibold w-1/3" for="oip-menu-item-edit-url">URL</label>
+          <input id="oip-menu-item-edit-url" class="flex-auto" pInputText type="url"
+            maxlength="1024" placeholder="https://example.com" [(ngModel)]="item.url" />
+        </div>
+      }
       <div class="flex items-center gap-4 mb-4">
         <label class="font-semibold w-1/3" for="oip-menu-item-edit-dialog-icon">
           {{ 'menuItemEditDialogComponent.icon' | translate }}
@@ -116,7 +123,7 @@ type PrimeIconOption = {
         <p-button
           id="oip-menu-item-edit-dialog-save-edit-button"
           label="{{ 'menuItemEditDialogComponent.save' | translate }}"
-          [disabled]="saving"
+          [disabled]="saving || (isLink && !item.url?.trim())"
           [loading]="saving"
           (click)="save()" />
       </div>
@@ -138,6 +145,7 @@ export class MenuItemEditDialogComponent {
   @Output() visibleChange = new EventEmitter<boolean>();
 
   moduleName = '';
+  isLink = false;
   iconOptions: PrimeIconOption[] = Object.values(PrimeIcons)
     .filter((icon): icon is string => typeof icon === 'string')
     .map((icon) => ({
@@ -160,7 +168,7 @@ export class MenuItemEditDialogComponent {
   }
 
   async save() {
-    if (this.saving) {
+    if (this.saving || (this.isLink && !this.item.url?.trim())) {
       return;
     }
 
@@ -199,11 +207,14 @@ export class MenuItemEditDialogComponent {
       moduleId: this.menuService.contextMenuItem?.moduleId,
       parentId: this.menuService.contextMenuItem?.parentId,
       label: this.menuService.contextMenuItem?.label,
+      url: this.menuService.contextMenuItem?.url,
       icon: this.menuService.contextMenuItem?.icon
     };
 
     const modules = await this.menuService.getModules();
-    this.moduleName = modules.find((module) => module.key === this.item.moduleId)?.value ?? '';
+    const module = modules.find((entry) => entry.key === this.item.moduleId);
+    this.moduleName = module?.value ?? '';
+    this.isLink = module?.isLink === true;
 
     this.visible = true;
     this.visibleChange.emit(this.visible);

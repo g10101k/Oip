@@ -1,12 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { StyleClassModule } from 'primeng/styleclass';
-import { AppConfiguratorComponent } from '../app-configurator/app-configurator.component';
 import { LayoutService } from '../../services/app.layout.service';
 
 @Component({
   selector: 'app-floating-configurator',
-  imports: [ButtonModule, StyleClassModule, AppConfiguratorComponent],
+  imports: [ButtonModule],
   template: `
     <div class="fixed flex gap-4 top-8 right-8">
       <p-button
@@ -16,20 +14,6 @@ import { LayoutService } from '../../services/app.layout.service';
         [icon]="isDarkTheme() ? 'pi pi-moon' : 'pi pi-sun'"
         [rounded]="true"
         (onClick)="toggleDarkMode()" />
-      <div class="relative">
-        <p-button
-          enterActiveClass="animate-scalein"
-          enterFromClass="hidden"
-          icon="pi pi-palette"
-          id="oip-app-floating-configurator-next-button"
-          leaveActiveClass="animate-fadeout"
-          leaveToClass="hidden"
-          pStyleClass="@next"
-          type="button"
-          [hideOnOutsideClick]="true"
-          [rounded]="true" />
-        <app-configurator />
-      </div>
     </div>
   `
 })

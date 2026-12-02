@@ -9,13 +9,14 @@ import { SiteCustomization } from '../../api/data-contracts';
 import { provideTranslations } from '../../helpers/l10n.helper';
 import { AppInfoService } from '../../services/app-info.service';
 import { MsgService } from '../../services/msg.service';
+import { AppConfiguratorComponent } from '../app-configurator/app-configurator.component';
 import { LogoComponent } from '../logo/logo.component';
 import en from './l10n/customization.en.json';
 import ru from './l10n/customization.ru.json';
 
 @Component({
   selector: 'app-customization',
-  imports: [FormsModule, TranslatePipe, ButtonModule, TabsModule, TextareaModule, LogoComponent],
+  imports: [FormsModule, TranslatePipe, ButtonModule, TabsModule, TextareaModule, LogoComponent, AppConfiguratorComponent],
   providers: [CustomizationApi],
   host: { class: 'flex min-w-0 flex-1 flex-col' },
   templateUrl: './customization.component.html',
@@ -43,7 +44,10 @@ export class CustomizationComponent implements OnInit {
     return (
       draft !== null &&
       saved !== null &&
-      (draft.css !== saved.css ||
+      (draft.palette?.preset !== saved.palette?.preset ||
+        draft.palette?.primary !== saved.palette?.primary ||
+        draft.palette?.surface !== saved.palette?.surface ||
+        draft.css !== saved.css ||
         draft.javaScript !== saved.javaScript ||
         (draft.faviconBase64 || null) !== (saved.faviconBase64 || null) ||
         this.logoChanged())

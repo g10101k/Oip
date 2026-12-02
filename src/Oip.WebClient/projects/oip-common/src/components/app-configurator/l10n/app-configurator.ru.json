@@ -3,8 +3,8 @@
     "primary": "Основной",
     "surface": "Фон",
     "presets": "Стиль",
-    "menuMode": "Режим меню",
-    "menuModeStatic": "Статичное",
-    "menuModeOverlay": "Всплывающее"
+    "preview": "Предпросмотр",
+    "previewText": "Текст на фоне выбранной палитры.",
+    "previewButton": "Пример кнопки"
   }
 }

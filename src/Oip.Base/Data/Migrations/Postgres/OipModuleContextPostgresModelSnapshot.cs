@@ -45,6 +45,21 @@ namespace Oip.Base.Data.Migrations.Postgres
                         .HasColumnType("bytea")
                         .HasComment("Custom logo bytes. A null value selects the original logo.");
 
+                    b.Property<string>("PalettePreset")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasComment("Published theme preset identifier for the site palette.");
+
+                    b.Property<string>("PalettePrimary")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasComment("Published primary color identifier for the site palette.");
+
+                    b.Property<string>("PaletteSurface")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasComment("Published surface color identifier for the site palette.");
+
                     b.HasKey("CustomizationId");
 
                     b.ToTable("Customization", "oip", t =>

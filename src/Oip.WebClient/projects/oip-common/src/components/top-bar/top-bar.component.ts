@@ -4,7 +4,6 @@ import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { LayoutService } from '../../services/app.layout.service';
-import { AppConfiguratorComponent } from '../app-configurator/app-configurator.component';
 import { SecurityService } from '../../services/security.service';
 import { TopBarService } from '../../services/top-bar.service';
 import { Tab, TabList, Tabs } from 'primeng/tabs';
@@ -29,7 +28,6 @@ import ru from './l10n/topbar.ru.json';
     RouterModule,
     CommonModule,
     StyleClassModule,
-    AppConfiguratorComponent,
     Tabs,
     TabList,
     Tab,
@@ -88,21 +86,6 @@ import ru from './l10n/topbar.ru.json';
               'pi-sun': !layoutService.isDarkTheme()
             }"></i>
           </p-button>
-          <div class="relative">
-            <p-button
-              class="layout-topbar-action layout-topbar-action-highlight"
-              enterActiveClass="animate-scalein"
-              enterFromClass="hidden"
-              id="oip-app-topbar-palette-button"
-              leaveActiveClass="animate-fadeout"
-              leaveToClass="hidden"
-              pStyleClass="@next"
-              [hideOnOutsideClick]="true"
-              [rounded]="true">
-              <i class="pi pi-palette"></i>
-            </p-button>
-            <app-configurator/>
-          </div>
         </div>
 
         <button
