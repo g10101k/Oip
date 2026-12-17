@@ -180,9 +180,22 @@ public class MenuController(
     [Authorize(Roles = SecurityConstants.AdminRole)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiExceptionResponse>(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType<ApiExceptionResponse>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ApiExceptionResponse>(StatusCodes.Status404NotFound)]
     public async Task EditModuleInstance(EditModuleInstanceDto editModel)
     {
-        await moduleRepository.EditModuleInstance(editModel);
+        try
+        {
+            await moduleRepository.EditModuleInstance(editModel);
+        }
+        catch (KeyNotFoundException e)
+        {
+            throw new ApiException("Not found", e.Message, StatusCodes.Status404NotFound);
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new ApiException("Invalid menu item", e.Message, StatusCodes.Status400BadRequest);
+        }
     }
 
     /// <summary>

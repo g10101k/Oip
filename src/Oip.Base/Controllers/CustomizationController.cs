@@ -34,6 +34,12 @@ public class CustomizationController(OipModuleContext context) : ControllerBase
         var customization = await SiteCustomizationQuery().SingleAsync(cancellationToken);
         return new SiteCustomization
         {
+            Palette = new SitePalette
+            {
+                Preset = customization.PalettePreset,
+                Primary = customization.PalettePrimary,
+                Surface = customization.PaletteSurface
+            },
             Css = customization.Css,
             JavaScript = customization.JavaScript,
             FaviconBase64 = customization.Favicon is null ? null : Convert.ToBase64String(customization.Favicon),
@@ -42,7 +48,7 @@ public class CustomizationController(OipModuleContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Updates the site-wide CSS, JavaScript, favicon, and logo.
+    /// Updates the site-wide palette, CSS, JavaScript, favicon, and logo.
     /// </summary>
     [HttpPut("update-customization")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -52,7 +58,7 @@ public class CustomizationController(OipModuleContext context) : ControllerBase
     {
         if (request is null || !ModelState.IsValid)
             throw new ApiException("Invalid customization",
-                "Provide CSS and JavaScript up to 512 Ki characters each and images up to 256 KiB each.",
+                "Provide CSS and JavaScript up to 512 Ki characters each and images up to 256 KiB each, and palette identifiers up to 128 characters.",
                 StatusCodes.Status400BadRequest);
 
         var favicon = DecodeFavicon(request.FaviconBase64);
@@ -63,10 +69,28 @@ public class CustomizationController(OipModuleContext context) : ControllerBase
                 .SetProperty(x => x.JavaScript, request.JavaScript)
                 .SetProperty(x => x.Favicon, favicon)
                 .SetProperty(x => x.Logo, logo);
+            if (request.Palette is { } palette)
+                updates.SetProperty(x => x.PalettePreset, palette.Preset)
+                    .SetProperty(x => x.PalettePrimary, palette.Primary)
+                    .SetProperty(x => x.PaletteSurface, palette.Surface);
         }, cancellationToken);
 
         return NoContent();
     }
+
+    /// <summary>
+    /// Returns only the published palette, including for the sign-in page.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("get-site-palette")]
+    [ProducesResponseType<SitePalette>(StatusCodes.Status200OK)]
+    public Task<SitePalette> GetSitePalette(CancellationToken cancellationToken) =>
+        SiteCustomizationQuery().Select(x => new SitePalette
+        {
+            Preset = x.PalettePreset,
+            Primary = x.PalettePrimary,
+            Surface = x.PaletteSurface
+        }).SingleAsync(cancellationToken);
 
     /// <summary>
     /// Serves the stylesheet referenced by the shell index page.

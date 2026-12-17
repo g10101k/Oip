@@ -53,6 +53,7 @@ public static class ServiceCollectionExtensions
             .AddController<CustomizationController>()
             .AddController<FolderModuleController>()
             .AddController<IframeModuleController>()
+            .AddController<LinkModuleController>()
             .AddController<MenuController>()
             .AddController<ModuleAccessControlController>()
             .AddController<ModuleController>()

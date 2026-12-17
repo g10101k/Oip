@@ -6,10 +6,14 @@
 
   @if (customization(); as assets) {
     <form class="flex min-w-0 flex-1 flex-col gap-4" (ngSubmit)="save()">
-      <p-tabs value="css" class="flex-1">
+      <p-tabs value="palette" class="flex-1">
         <p-tablist>
-          <p-tab value="css" class="!px-2 sm:!px-4">
+          <p-tab value="palette" class="!px-2 sm:!px-4">
             <i class="pi pi-palette" aria-hidden="true"></i>
+            {{ "customization.paletteTab" | translate }}
+          </p-tab>
+          <p-tab value="css" class="!px-2 sm:!px-4">
+            <i class="pi pi-file-edit" aria-hidden="true"></i>
             CSS
           </p-tab>
           <p-tab value="javascript" class="!px-2 sm:!px-4">
@@ -23,6 +27,10 @@
         </p-tablist>
 
         <p-tabpanels class="mt-4 grid min-h-72 flex-1 rounded-border border border-surface !p-3 sm:!p-4">
+          <p-tabpanel value="palette">
+            <app-configurator [palette]="assets.palette" [disabled]="busy()"
+              (paletteChange)="updateAssets({ palette: $event })" />
+          </p-tabpanel>
           <p-tabpanel value="css">
             <div class="flex h-full flex-col gap-3">
               <div class="flex flex-col gap-1">

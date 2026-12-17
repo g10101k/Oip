@@ -66,6 +66,13 @@ type PrimeIconOption = {
           [(ngModel)]="selectModule"
           (ngModelChange)="onModuleChange($event)" />
       </div>
+      @if (isLink) {
+        <div class="flex items-center gap-4 mb-4">
+          <label class="font-semibold w-1/3" for="oip-menu-item-create-url">URL</label>
+          <input id="oip-menu-item-create-url" class="flex-auto" pInputText type="url"
+            maxlength="1024" placeholder="https://example.com" [(ngModel)]="url" />
+        </div>
+      }
       <div class="flex items-center gap-4 mb-4">
         <label class="font-semibold w-1/3" for="oip-menu-item-create-dialog-icon">
           {{ 'menuItemCreateDialogComponent.icon' | translate }}
@@ -133,8 +140,14 @@ export class MenuItemCreateDialogComponent implements OnInit {
   selectIcon: string = MenuItemCreateDialogComponent.defaultIcon;
   saving = false;
 
+  url = '';
+
+  get isLink(): boolean {
+    return this.modules.some((module) => module.key === this.selectModule && module.isLink);
+  }
+
   get canSave(): boolean {
-    return !this.saving && !!this.selectModule;
+    return !this.saving && !!this.selectModule && (!this.isLink || !!this.url.trim());
   }
 
   async ngOnInit() {
@@ -169,17 +182,14 @@ export class MenuItemCreateDialogComponent implements OnInit {
   }
 
   async save() {
-    if (this.saving) {
-      return;
-    }
-
-    if (!this.selectModule) {
+    if (!this.canSave) {
       return;
     }
 
     const item: AddModuleInstanceDto = {
       moduleId: this.selectModule,
       label: this.label,
+      url: this.isLink ? this.url.trim() : null,
       icon: this.selectIcon,
       parentId: this.menuService.contextMenuItem?.moduleInstanceId
     };
@@ -202,6 +212,7 @@ export class MenuItemCreateDialogComponent implements OnInit {
   }
 
   showDialog() {
+    this.url = '';
     this.updateModuleOptions();
     this.visible = true;
     this.visibleChange.emit(this.visible);

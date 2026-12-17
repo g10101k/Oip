@@ -15,6 +15,7 @@ export interface AddModuleInstanceDto {
   icon?: string | null;
   parentId?: number | null;
   viewRoles?: string[] | null;
+  url?: string | null;
 }
 
 export interface ApiExceptionResponse {
@@ -79,6 +80,7 @@ export interface EditModuleInstanceDto {
   parentId?: number | null;
   viewRoles?: string[] | null;
   moduleId?: number | null;
+  url?: string | null;
 }
 
 export interface ExistModuleDto {
@@ -94,6 +96,8 @@ export interface FolderModuleSettings {
 export interface IframeModuleSettings {
   url?: string | null;
 }
+
+export type LinkModuleSettings = object;
 
 export interface ModuleDeleteRequest {
   moduleId?: number;
@@ -140,6 +144,7 @@ export interface ModuleKeyValueDto {
   value?: string | null;
   icon?: string | null;
   isFolder?: boolean;
+  isLink?: boolean;
 }
 
 export interface ModuleSecurityDto {
@@ -156,6 +161,13 @@ export interface SiteCustomization {
   javaScript: string;
   faviconBase64?: string | null;
   logoBase64: string | null;
+  palette?: SitePalette;
+}
+
+export interface SitePalette {
+  preset?: string | null;
+  primary?: string | null;
+  surface?: string | null;
 }
 
 export interface UpdateExtensionModuleRequest {

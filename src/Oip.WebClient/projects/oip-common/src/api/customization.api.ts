@@ -3,7 +3,11 @@
 // @ts-nocheck
 
 import { Injectable } from "@angular/core";
-import { ApiExceptionResponse, SiteCustomization } from "./data-contracts";
+import {
+  ApiExceptionResponse,
+  SiteCustomization,
+  SitePalette,
+} from "./data-contracts";
 import { ContentType, HttpClient, RequestParams } from "./http-client";
 
 @Injectable()
@@ -25,6 +29,14 @@ export class CustomizationApi<
       body: data,
       secure: true,
       type: ContentType.Json,
+      ...params,
+    });
+  getSitePalette = (params: RequestParams = {}) =>
+    this.request<SitePalette, ApiExceptionResponse>({
+      path: `/api/customization/get-site-palette`,
+      method: "GET",
+      secure: true,
+      format: "json",
       ...params,
     });
 }

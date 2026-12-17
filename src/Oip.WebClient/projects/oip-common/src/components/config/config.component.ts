@@ -48,6 +48,15 @@ const PREVIEW_REFRESH_MS = 30_000;
         </div>
       </div>
 
+      <div class="card !mb-0 flex flex-col items-start gap-2">
+        <label class="font-semibold" for="oip-app-config-menu-mode">{{ 'config.menuMode' | translate }}</label>
+        <p-select inputId="oip-app-config-menu-mode" [options]="menuModes" [ngModel]="layoutService.layoutConfig().menuMode"
+          (ngModelChange)="changeMenuMode($event)">
+          <ng-template #selectedItem let-mode>{{ ('config.menuMode-' + mode) | translate }}</ng-template>
+          <ng-template #item let-mode>{{ ('config.menuMode-' + mode) | translate }}</ng-template>
+        </p-select>
+      </div>
+
       <div class="flex flex-col lg:flex-row gap-4">
         <div class="card !mb-0 lg:flex-[3] flex flex-col gap-4 min-w-0">
           <div class="font-semibold text-xl">{{ 'config.languageAndRegion' | translate }}</div>
@@ -163,7 +172,8 @@ const PREVIEW_REFRESH_MS = 30_000;
 export class ConfigComponent {
   private readonly translations = provideTranslations({ en, ru });
 
-  private readonly layoutService = inject(LayoutService);
+  protected readonly menuModes = ['static', 'overlay'];
+  protected readonly layoutService = inject(LayoutService);
   private readonly locale = inject(LOCALE_ID);
   protected readonly l10nService = inject(L10nService);
   protected readonly userService = inject(UserService);
@@ -239,6 +249,10 @@ export class ConfigComponent {
 
     const timer = setInterval(() => this.now.set(new Date()), PREVIEW_REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  protected changeMenuMode(menuMode: string): void {
+    this.layoutService.layoutConfig.update((config) => ({ ...config, menuMode }));
   }
 
   changeLanguage() {

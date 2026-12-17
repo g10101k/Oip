@@ -275,7 +275,7 @@ public class ModuleRepository(OipModuleContext db, ObjectAccessService<OipModule
             Label = module.Label,
             Order = module.Order,
             Icon = module.Icon,
-            RouterLink = module.Module.RouterLink != null
+            RouterLink = module.Module.Name != ModuleConstants.LinkModuleName && module.Module.RouterLink != null
                 ? [UrlAppend(module.Module.RouterLink, module.ModuleInstanceId)]
                 : null,
             Url = module.Url,
@@ -371,7 +371,7 @@ public class ModuleRepository(OipModuleContext db, ObjectAccessService<OipModule
         var query = from module in db.Modules
             orderby module.Name
             select new ModuleKeyValueDto(module.ModuleId, module.Name, module.Icon,
-                module.Name == ModuleConstants.FolderModuleName);
+                module.Name == ModuleConstants.FolderModuleName, module.Name == ModuleConstants.LinkModuleName);
         return await query.AsNoTracking().ToListAsync();
     }
 
@@ -521,6 +521,9 @@ public class ModuleRepository(OipModuleContext db, ObjectAccessService<OipModule
                 throw new InvalidOperationException("Only a folder can have child items");
         }
 
+        var isLink = moduleName == ModuleConstants.LinkModuleName;
+        var url = isLink ? ValidateLinkUrl(addModuleInstanceDto.Url) : null;
+
         var position = 0;
         if (db.ModuleInstances.Any())
         {
@@ -540,6 +543,8 @@ public class ModuleRepository(OipModuleContext db, ObjectAccessService<OipModule
         {
             ModuleId = addModuleInstanceDto.ModuleId,
             Label = addModuleInstanceDto.Label,
+            Url = url,
+            Target = isLink ? "_blank" : null,
             Order = position,
             Icon = addModuleInstanceDto.Icon,
             Settings = string.Empty,
@@ -555,9 +560,16 @@ public class ModuleRepository(OipModuleContext db, ObjectAccessService<OipModule
     public async Task EditModuleInstance(EditModuleInstanceDto editModel)
     {
         var instance = await db.ModuleInstances
+                           .Include(x => x.Module)
                            .FirstOrDefaultAsync(x => x.ModuleInstanceId == editModel.ModuleInstanceId)
                        ?? throw new KeyNotFoundException(
                            $"Module instance with id {editModel.ModuleInstanceId} not found");
+
+        if (instance.Module.Name == ModuleConstants.LinkModuleName)
+        {
+            instance.Url = ValidateLinkUrl(editModel.Url);
+            instance.Target = "_blank";
+        }
 
         instance.Label = editModel.Label;
         instance.Icon = editModel.Icon;
@@ -566,6 +578,17 @@ public class ModuleRepository(OipModuleContext db, ObjectAccessService<OipModule
 
         if (editModel.ViewRoles != null)
             await SetViewRolesAsync(instance.ModuleInstanceId, editModel.ViewRoles);
+    }
+
+    private static string ValidateLinkUrl(string? value)
+    {
+        var url = value?.Trim();
+        if (string.IsNullOrEmpty(url) || url.Length > 1024 ||
+            !Uri.TryCreate(url, UriKind.Absolute, out var uri) || !uri.IsWellFormedOriginalString() ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) || uri.Host.Length == 0)
+            throw new InvalidOperationException("Enter an absolute HTTP or HTTPS URL of up to 1024 characters.");
+
+        return url;
     }
 
     /// <summary>
@@ -774,6 +797,8 @@ public class ModuleRepository(OipModuleContext db, ObjectAccessService<OipModule
 
         if (moduleName == ModuleConstants.FolderModuleName)
             throw new InvalidOperationException("A folder cannot be a start module");
+        if (moduleName == ModuleConstants.LinkModuleName)
+            throw new InvalidOperationException("An external link cannot be a start module");
 
         // One row per user: older rows are dropped so a partially written state cannot pile up.
         var current = await db.UserStartModules.Where(x => x.UserSubject == userSubject).ToListAsync();

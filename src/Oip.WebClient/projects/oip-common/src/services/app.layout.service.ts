@@ -148,15 +148,15 @@ export class LayoutService {
     const appConfigUiString = localStorage.getItem('layoutConfig');
     if (appConfigUiString != null) {
       const config = JSON.parse(appConfigUiString) as AppConfig;
+      delete config.preset;
+      delete config.primary;
+      delete config.surface;
       config.darkTheme ??= window.matchMedia('(prefers-color-scheme: dark)').matches;
       config.timeZone ??= Intl.DateTimeFormat().resolvedOptions().timeZone;
       config.firstDayOfWeek ??= 1;
       return config;
     }
     return {
-      preset: 'Aura',
-      primary: 'emerald',
-      surface: null,
       darkTheme: window.matchMedia('(prefers-color-scheme: dark)').matches,
       menuMode: 'static',
       language: 'ru',
@@ -243,7 +243,8 @@ export class LayoutService {
   onConfigUpdate() {
     this._config = { ...this.layoutConfig() };
     this.configUpdate.next(this.layoutConfig());
-    localStorage.setItem('layoutConfig', JSON.stringify(this.layoutConfig()));
+    const { preset, primary, surface, ...preferences } = this._config;
+    localStorage.setItem('layoutConfig', JSON.stringify(preferences));
   }
 
   onMenuStateChange(event: MenuChangeEvent) {

@@ -1,9 +1,11 @@
 import { LocationStrategy, PathLocationStrategy } from '@angular/common';
 import { HttpClient, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { importProvidersFrom, makeEnvironmentProviders } from '@angular/core';
+import { importProvidersFrom, inject, makeEnvironmentProviders, provideAppInitializer } from '@angular/core';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { MessageService } from 'primeng/api';
+import { CustomizationApi } from '../api/customization.api';
+import { SitePaletteService } from '../services/site-palette.service';
 import { MenuApi } from '../api/menu.api';
 import { NotificationApi } from '../api/notification.api';
 import { SecurityApi } from '../api/security.api';
@@ -32,6 +34,8 @@ export function provideOip() {
     SecurityApi,
     NotificationApi,
     MenuApi,
+    CustomizationApi,
+    provideAppInitializer(() => inject(SitePaletteService).initialize()),
     importProvidersFrom([
       TranslateModule.forRoot({
         loader: {

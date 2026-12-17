@@ -645,7 +645,7 @@ public class ModuleRepositoryTests
     /// <summary>
     /// Module context with the access control of the module instances, as AddOipModuleContext registers it.
     /// </summary>
-    private sealed class ModuleAclEnvironment : IDisposable
+    internal sealed class ModuleAclEnvironment : IDisposable
     {
         private readonly ServiceProvider _provider;
         private readonly IServiceScope _scope;

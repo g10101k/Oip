@@ -7,4 +7,5 @@ namespace Oip.Base.Data.Dtos;
 /// <param name="Value">The module name.</param>
 /// <param name="Icon">The default icon for new module instances (optional).</param>
 /// <param name="IsFolder">Indicates whether the module is the Folder module.</param>
-public record ModuleKeyValueDto(int Key, string Value, string? Icon, bool IsFolder);
+/// <param name="IsLink">Indicates whether the module opens an external address.</param>
+public record ModuleKeyValueDto(int Key, string Value, string? Icon, bool IsFolder, bool IsLink = false);

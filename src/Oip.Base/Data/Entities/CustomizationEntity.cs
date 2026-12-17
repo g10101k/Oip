@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Oip.Base.Data.Entities;
 
 /// <summary>
@@ -34,4 +36,22 @@ public class CustomizationEntity
     /// Custom logo bytes. A null value selects the original logo.
     /// </summary>
     public byte[]? Logo { get; set; }
+
+    /// <summary>
+    /// Published theme preset identifier for the site palette.
+    /// </summary>
+    [MaxLength(128)]
+    public string? PalettePreset { get; set; }
+
+    /// <summary>
+    /// Published primary color identifier for the site palette.
+    /// </summary>
+    [MaxLength(128)]
+    public string? PalettePrimary { get; set; }
+
+    /// <summary>
+    /// Published surface color identifier for the site palette.
+    /// </summary>
+    [MaxLength(128)]
+    public string? PaletteSurface { get; set; }
 }

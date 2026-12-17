@@ -13,6 +13,9 @@
     "showAllMenuItems": "Show all menu items",
     "showAllMenuItemsHint": "Including the items your roles have no access to",
     "timeFormat": "Time format",
-    "timeZone": "Time zone"
+    "timeZone": "Time zone",
+    "menuMode": "Menu mode",
+    "menuMode-static": "Static",
+    "menuMode-overlay": "Overlay"
   }
 }

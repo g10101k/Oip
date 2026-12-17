@@ -1,7 +1,7 @@
 {
   "customization": {
     "title": "Customization",
-    "description": "Styles, scripts, logo, and browser icon for the entire site.",
+    "description": "Site-wide palette, styles, scripts, logo and favicon.",
     "cssTitle": "Site styles",
     "cssDescription": "Override the appearance of the interface.",
     "scriptDescription": "This JavaScript runs in the browser for everyone who opens the site.",
@@ -32,6 +32,7 @@
     "loadError": "Could not load customization.",
     "faviconError": "Could not read the favicon file.",
     "saveError": "Could not save customization.",
-    "loading": "Loading customization…"
+    "loading": "Loading customization…",
+    "paletteTab": "Palette"
   }
 }

@@ -33,4 +33,24 @@ public class SiteCustomization
     /// </summary>
     [MaxLength((MaxLogoBytes + 2) / 3 * 4)]
     public required string? LogoBase64 { get; init; }
+
+    /// <summary>
+    /// Published theme choices. Omit to preserve the palette when updating other assets.
+    /// </summary>
+    public SitePalette? Palette { get; init; }
+}
+
+/// <summary>
+/// Identifiers from the application's theme catalog. Null selects the application default.
+/// </summary>
+public class SitePalette
+{
+    [MaxLength(128)]
+    public string? Preset { get; init; }
+
+    [MaxLength(128)]
+    public string? Primary { get; init; }
+
+    [MaxLength(128)]
+    public string? Surface { get; init; }
 }
