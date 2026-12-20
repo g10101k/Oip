@@ -8,6 +8,7 @@ using Oip.Applications.Base.Services;
 using Oip.Applications.Base.StartupTasks;
 using Oip.Base.Extensions;
 using Oip.Base.Runtime;
+using Oip.Base.Security.Objects;
 using Oip.Base.Settings;
 using Oip.Settings.Enums;
 using GrpcApplicationRegistryService = Oip.Applications.Base.Grpc.GrpcApplicationRegistryService;
@@ -37,10 +38,13 @@ public static class ServiceCollectionExtensions
                 services.AddApplicationsData(settings)
                     .AddLocalServices()
                     .AddBaseServiceControllers()
-                    .AddController<ApplicationsController>();
+                    .AddController<ApplicationsController>()
+                    .AddController<ApplicationAccessControlController>();
                 services.AddGrpc();
                 break;
             case AddingMode.Remote:
+                services.AddHttpContextAccessor();
+                services.TryAddScoped<ISubjectResolver, ClaimsSubjectResolver>();
                 services.AddGrpcClient<GrpcApplicationRegistryService.GrpcApplicationRegistryServiceClient>(options =>
                 {
                     options.Address = new Uri(settings.Services.ApplicationsService);
@@ -61,7 +65,9 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddLocalServices(this IServiceCollection services)
     {
         services.TryAddScoped<ApplicationRegistryRepository>();
-        services.TryAddScoped<IApplicationRegistryService, LocalApplicationRegistryService>();
+        services.TryAddScoped<LocalApplicationRegistryService>();
+        services.TryAddScoped<IApplicationRegistryService>(sp => sp.GetRequiredService<LocalApplicationRegistryService>());
+        services.AddStartupTask<ApplicationAccessControlStartupTask>();
         services.AddStartupTask<ApplicationSelfRegistrationStartupTask>();
 
         return services;
@@ -72,12 +78,14 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddApplicationsData(this IServiceCollection services, ISettings settings)
     {
+        services.AddOipAccessControl<ApplicationRegistryDbContext>(ApplicationRegistryDbContext.ConfigureAccessControl);
         var connectionModel = settings.ConnectionString;
         switch (connectionModel.Provider)
         {
             case XpoProvider.Postgres:
-                services.AddDbContext<ApplicationRegistryDbContext>(option =>
+                services.AddDbContext<ApplicationRegistryDbContext>((sp, option) =>
                 {
+                    option.UseOipAccessControl<ApplicationRegistryDbContext>(sp);
                     option.UseNpgsql(connectionModel.NormalizeConnectionString,
                         x =>
                         {
@@ -89,8 +97,9 @@ public static class ServiceCollectionExtensions
                 });
                 break;
             case XpoProvider.MSSqlServer:
-                services.AddDbContext<ApplicationRegistryDbContext>(option =>
+                services.AddDbContext<ApplicationRegistryDbContext>((sp, option) =>
                 {
+                    option.UseOipAccessControl<ApplicationRegistryDbContext>(sp);
                     option.UseSqlServer(connectionModel.NormalizeConnectionString,
                         x =>
                         {
@@ -102,8 +111,9 @@ public static class ServiceCollectionExtensions
                 });
                 break;
             case XpoProvider.InMemoryDataStore:
-                services.AddDbContext<ApplicationRegistryDbContext>(option =>
+                services.AddDbContext<ApplicationRegistryDbContext>((sp, option) =>
                 {
+                    option.UseOipAccessControl<ApplicationRegistryDbContext>(sp);
                     option.UseInMemoryDatabase("Oip.Applications");
                     option.EnableSensitiveDataLogging(connectionModel.SensitiveDataLogging);
                 });

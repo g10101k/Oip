@@ -28,7 +28,7 @@ internal static class Program
             builder.Services.AddDefaultHealthChecks();
             builder.Services.AddDefaultAuthentication(settings);
             builder.Services.AddOpenApi(settings);
-            builder.Services.AddApplicationsService(settings);
+            builder.Services.AddApplicationsService(settings, AddingMode.Remote);
             builder.Services.AddUserService(settings, AddingMode.Remote);
 
             builder.Services.AddDefaultSecretsValidation();

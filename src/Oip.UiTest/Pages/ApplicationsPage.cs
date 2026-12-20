@@ -18,6 +18,8 @@ internal class ApplicationsPage(IWebDriver driver) : BasePage(driver)
     private static readonly By NewRow = By.XPath("//p-table//tbody/tr[td[1]//input[not(@disabled)]]");
     private static readonly By EditedRow = By.XPath("//p-table//tbody/tr[td[1]//input[@disabled]]");
     private static readonly By SaveRowButton = By.CssSelector("p-button[icon='pi pi-check']");
+    private static readonly By SecurityRowButton = By.CssSelector("p-button[icon='pi pi-shield']");
+    private static readonly By SecurityDialog = By.CssSelector("app-applications p-dialog .p-dialog");
     private static readonly By EditRowButton = By.CssSelector("p-button[icon='pi pi-pencil']");
     private static readonly By DeleteRowButton = By.CssSelector("p-button[icon='pi pi-trash']");
     private static readonly By EnabledToggle = By.XPath("./td[7]//p-toggle-switch");
@@ -137,6 +139,24 @@ internal class ApplicationsPage(IWebDriver driver) : BasePage(driver)
             new ConfirmDialog(Driver).Accept();
         });
         Wait.UntilDisappear(Row(code));
+    }
+
+    public ObjectAclEditor OpenSecurity(string code)
+    {
+        Wait.UntilFindElement(Row(code)).FindElement(SecurityRowButton).Click();
+        return new ObjectAclEditor(Driver, "app-applications").WaitLoaded();
+    }
+
+    public void CloseSecurity()
+    {
+        Wait.UntilClick(By.CssSelector("app-applications p-dialog .p-dialog-close-button"));
+        Wait.UntilDisappear(SecurityDialog);
+    }
+
+    public void SaveSecurity()
+    {
+        new Toasts(Driver).ExpectSuccess(() => Wait.UntilClick(By.Id("oip-acl-save-button")));
+        Wait.UntilDisappear(SecurityDialog);
     }
 
     private void WaitForRows() => Wait.Until(_ => !ExistsNow(By.CssSelector("p-table .p-datatable-mask")));

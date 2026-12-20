@@ -46,6 +46,9 @@ public static class WebApplicationExtensions
         using var serviceScope = app.Services.GetRequiredService<IServiceScopeFactory>().CreateScope();
         var context = serviceScope.ServiceProvider.GetService<ApplicationRegistryDbContext>()
                       ?? throw new InvalidOperationException();
-        context.Database.Migrate();
+        if (context.Database.IsRelational())
+            context.Database.Migrate();
+        else
+            context.Database.EnsureCreated();
     }
 }

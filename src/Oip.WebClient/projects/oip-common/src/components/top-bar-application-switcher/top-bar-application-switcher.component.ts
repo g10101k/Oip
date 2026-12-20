@@ -13,7 +13,7 @@ import { ApplicationRegistryService } from '../../services/application-registry.
   standalone: true,
   imports: [CommonModule, ButtonModule, MenuModule, TranslatePipe],
   template: `
-    @if (applicationRegistryService.applications.length > 1) {
+    @if (hasOtherApplications) {
       <p-button
         class="layout-topbar-action"
         id="oip-app-topbar-application-switcher-button"
@@ -35,6 +35,10 @@ import { ApplicationRegistryService } from '../../services/application-registry.
 export class AppTopbarApplicationSwitcherComponent implements OnInit {
   protected applicationMenuItems: MenuItem[] = [];
   protected readonly applicationRegistryService = inject(ApplicationRegistryService);
+
+  protected get hasOtherApplications(): boolean {
+    return this.applicationMenuItems.some((item) => !item.disabled);
+  }
 
   async ngOnInit(): Promise<void> {
     try {

@@ -25,6 +25,7 @@ message ApplicationRegistryItem {
   bool enabled = 7;
   bool is_current = 8;
   ServiceType service_type = 9;
+  int64 application_registry_item_id = 10;
 }
 
 enum ServiceType {
@@ -36,12 +37,20 @@ message RegisterApplicationRequest {
   ApplicationRegistryItem application = 1;
 }
 
+// Only trusted service accounts can call the registry. Omitted for internal service reads.
+message RegistryCaller {
+  repeated string subject_keys = 1;
+  bool is_admin = 2;
+}
+
 message GetApplicationRegistryItemsRequest {
   bool include_disabled = 1;
+  RegistryCaller caller = 2;
 }
 
 message GetApplicationRegistryItemByCodeRequest {
   string code = 1;
+  RegistryCaller caller = 2;
 }
 
 message CreateApplicationRegistryItemRequest {

@@ -95,6 +95,32 @@ internal class ApplicationsTests : BaseTest
     }
 
     [Test, Order(6)]
+    public void ReadGrantPersistsAndShowsApplicationInSwitcher()
+    {
+        SignInAs(TestSetup.Admin);
+        var applications = EnsureTestApplication();
+        if (!applications.IsEnabled(Code))
+            applications.SetEnabled(Code, true);
+
+        applications.OpenSecurity(Code).Grant("read", "user");
+        applications.SaveSecurity();
+        applications.Reload();
+        Assert.That(applications.OpenSecurity(Code).IsGranted("read", "user"), Is.True);
+        applications.CloseSecurity();
+
+        try
+        {
+            SignInAs(TestSetup.User);
+            Wait.UntilClick(By.Id("oip-app-topbar-application-switcher-button"));
+            Wait.UntilFindElement(By.Id($"oip-app-switcher-{Code}"));
+        }
+        finally
+        {
+            SignInAs(TestSetup.Admin);
+        }
+    }
+
+    [Test, Order(7)]
     public void DeleteApplication()
     {
         SignInAs(TestSetup.Admin);

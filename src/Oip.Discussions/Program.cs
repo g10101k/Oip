@@ -40,7 +40,7 @@ internal static class Program
             builder.Services.AddDefaultSecretsValidation();
             builder.Services.AddStartupRunner()
                 .AddCors(settings)
-                .AddApplicationsService(settings)
+                .AddApplicationsService(settings, AddingMode.Remote)
                 .AddUserService(settings, AddingMode.Remote)
                 .AddDiscussionsService(settings)
                 .AddForwardedHeaders(settings)

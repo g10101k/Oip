@@ -1,6 +1,7 @@
 {
   "applications": {
     "title": "Applications",
+    "security": "Security",
     "searchPlaceholder": "Filter applications",
     "clear": "Clear filter",
     "add": "Add",

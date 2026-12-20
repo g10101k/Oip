@@ -1,5 +1,9 @@
+using Grpc.Core;
+using Microsoft.AspNetCore.Http;
 using Oip.Applications.Base.Contracts;
 using Oip.Applications.Base.Grpc;
+using Oip.Base.Exceptions;
+using Oip.Base.Security.Objects;
 
 namespace Oip.Applications.Base;
 
@@ -7,9 +11,20 @@ namespace Oip.Applications.Base;
 /// Remote application registry implementation backed by gRPC.
 /// </summary>
 public class GrpcApplicationRegistryServiceClientAdapter(
-    GrpcApplicationRegistryService.GrpcApplicationRegistryServiceClient client)
+    GrpcApplicationRegistryService.GrpcApplicationRegistryServiceClient client,
+    IHttpContextAccessor httpContext,
+    ISubjectResolver subjects)
     : IApplicationRegistryService
 {
+    private RegistryCaller? CurrentCaller()
+    {
+        if (httpContext.HttpContext is null)
+            return null;
+
+        var caller = subjects.Resolve();
+        return new RegistryCaller { SubjectKeys = { caller.Keys }, IsAdmin = caller.IsAdmin };
+    }
+
     public async Task<ApplicationRegistryItemDto> RegisterApplicationAsync(
         ApplicationRegistryItemDto application,
         CancellationToken cancellationToken = default)
@@ -25,7 +40,7 @@ public class GrpcApplicationRegistryServiceClientAdapter(
         CancellationToken cancellationToken = default)
     {
         var response = await client.GetApplicationRegistryItemsAsync(
-            new GetApplicationRegistryItemsRequest(),
+            new GetApplicationRegistryItemsRequest { Caller = CurrentCaller() },
             cancellationToken: cancellationToken);
         return response.Applications.Select(x => x.ToDto()).ToList();
     }
@@ -34,7 +49,7 @@ public class GrpcApplicationRegistryServiceClientAdapter(
         CancellationToken cancellationToken = default)
     {
         var response = await client.GetApplicationRegistryItemsAsync(
-            new GetApplicationRegistryItemsRequest { IncludeDisabled = true },
+            new GetApplicationRegistryItemsRequest { IncludeDisabled = true, Caller = CurrentCaller() },
             cancellationToken: cancellationToken);
         return response.Applications.Select(x => x.ToDto()).ToList();
     }
@@ -43,10 +58,17 @@ public class GrpcApplicationRegistryServiceClientAdapter(
         string code,
         CancellationToken cancellationToken = default)
     {
-        var response = await client.GetApplicationRegistryItemByCodeAsync(
-            new GetApplicationRegistryItemByCodeRequest { Code = code },
-            cancellationToken: cancellationToken);
-        return response.Application.ToDto();
+        try
+        {
+            var response = await client.GetApplicationRegistryItemByCodeAsync(
+                new GetApplicationRegistryItemByCodeRequest { Code = code, Caller = CurrentCaller() },
+                cancellationToken: cancellationToken);
+            return response.Application.ToDto();
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
+        {
+            throw new ApiException("Application registry item not found", ex.Status.Detail, StatusCodes.Status404NotFound);
+        }
     }
 
     public async Task<ApplicationRegistryItemDto> CreateApplicationRegistryItemAsync(

@@ -8,6 +8,11 @@ namespace Oip.Applications.Base.Contracts;
 public class ApplicationRegistryItemDto
 {
     /// <summary>
+    /// Persistent identifier used for object access control.
+    /// </summary>
+    public long ApplicationRegistryItemId { get; set; }
+
+    /// <summary>
     /// Stable application code.
     /// </summary>
     public string Code { get; set; } = string.Empty;

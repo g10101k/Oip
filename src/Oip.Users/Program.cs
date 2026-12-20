@@ -37,7 +37,7 @@ internal static class Program
             builder.Services.AddSettingsToDependencyInjection(settings);
             builder.Services.AddDefaultSecretsValidation();
             builder.Services.AddStartupRunner();
-            builder.Services.AddApplicationsService(settings);
+            builder.Services.AddApplicationsService(settings, AddingMode.Remote);
             builder.Services.AddSingleton(settings);
             builder.Services.AddCors(settings);
             builder.Services.AddForwardedHeaders(settings);

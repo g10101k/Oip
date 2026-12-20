@@ -18,6 +18,7 @@ public class ApplicationRegistryItemEntityConfiguration(DatabaseFacade database)
     public void Configure(EntityTypeBuilder<ApplicationRegistryItemEntity> builder)
     {
         builder.SetTableWithSchema(database, ApplicationRegistryDbContext.SchemaName);
+        builder.HasIndex(e => e.AclSetId);
         builder.HasKey(e => e.ApplicationRegistryItemId);
         builder.Property(e => e.ApplicationRegistryItemId)
             .ValueGeneratedOnAdd();

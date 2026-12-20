@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Oip.Applications.Base.Contracts;
 using Oip.Applications.Base.Data.Entities;
 using Oip.Applications.Base.Data.Repositories;
 using Oip.Base.Exceptions;
+using Oip.Base.Security.Objects;
 using Oip.Base.Settings;
 
 namespace Oip.Applications.Base.Services;
@@ -12,7 +14,8 @@ namespace Oip.Applications.Base.Services;
 /// </summary>
 public class LocalApplicationRegistryService(
     ApplicationRegistryRepository repository,
-    ISettings appSettings)
+    ISettings appSettings,
+    ISubjectResolver subjects)
     : IApplicationRegistryService
 {
     public async Task<ApplicationRegistryItemDto> RegisterApplicationAsync(
@@ -37,20 +40,28 @@ public class LocalApplicationRegistryService(
     public Task<IReadOnlyList<ApplicationRegistryItemDto>> GetApplicationRegistryItemsAsync(
         CancellationToken cancellationToken = default)
     {
-        return QueryApplicationRegistryItemsAsync(includeDisabled: false, cancellationToken);
+        return GetEnabledAsync(subjects.Resolve(), cancellationToken);
     }
 
     public Task<IReadOnlyList<ApplicationRegistryItemDto>> GetAllApplicationRegistryItemsAsync(
         CancellationToken cancellationToken = default)
     {
-        return QueryApplicationRegistryItemsAsync(includeDisabled: true, cancellationToken);
+        return QueryApplicationRegistryItemsAsync(repository.All(), cancellationToken);
     }
 
-    public async Task<ApplicationRegistryItemDto> GetApplicationRegistryItemByCodeAsync(
+    public Task<ApplicationRegistryItemDto> GetApplicationRegistryItemByCodeAsync(
         string code,
         CancellationToken cancellationToken = default)
+        => GetByCodeAsync(code, subjects.Resolve(), cancellationToken);
+
+    internal Task<IReadOnlyList<ApplicationRegistryItemDto>> GetEnabledAsync(SubjectSet caller,
+        CancellationToken cancellationToken) =>
+        QueryApplicationRegistryItemsAsync(repository.Readable(caller).Where(item => item.Enabled), cancellationToken);
+
+    internal async Task<ApplicationRegistryItemDto> GetByCodeAsync(string code, SubjectSet caller,
+        CancellationToken cancellationToken)
     {
-        var entity = await repository.GetByCodeAsync(code, cancellationToken);
+        var entity = await repository.GetReadableByCodeAsync(code, caller, cancellationToken);
         if (entity is null)
             throw NotFound(code);
 
@@ -104,14 +115,12 @@ public class LocalApplicationRegistryService(
     }
 
     private async Task<IReadOnlyList<ApplicationRegistryItemDto>> QueryApplicationRegistryItemsAsync(
-        bool includeDisabled,
+        IQueryable<ApplicationRegistryItemEntity> query,
         CancellationToken cancellationToken)
     {
-        var applications = await repository.GetAllAsync(cancellationToken);
+        var applications = await query.OrderBy(x => x.Order).ThenBy(x => x.DisplayName)
+            .ToListAsync(cancellationToken);
         return applications
-            .Where(x => includeDisabled || x.Enabled)
-            .OrderBy(x => x.Order)
-            .ThenBy(x => x.DisplayName)
             .Select(MapToDto)
             .ToList();
     }
@@ -120,6 +129,7 @@ public class LocalApplicationRegistryService(
     {
         return new ApplicationRegistryItemDto
         {
+            ApplicationRegistryItemId = entity.ApplicationRegistryItemId,
             Code = entity.Code,
             DisplayName = entity.DisplayName,
             BaseUrl = NormalizeUrl(entity.BaseUrl),
