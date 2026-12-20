@@ -1,3 +1,4 @@
+using Oip.Base.Security.Objects;
 using Oip.Base.Settings;
 
 namespace Oip.Applications.Base.Data.Entities;
@@ -5,8 +6,13 @@ namespace Oip.Applications.Base.Data.Entities;
 /// <summary>
 /// Persisted frontend application registry item.
 /// </summary>
-public class ApplicationRegistryItemEntity
+public class ApplicationRegistryItemEntity : ISecurableEntity
 {
+    /// <summary>
+    /// Effective access control set of the application.
+    /// </summary>
+    public long AclSetId { get; set; }
+
     /// <summary>
     /// Internal database identifier.
     /// </summary>

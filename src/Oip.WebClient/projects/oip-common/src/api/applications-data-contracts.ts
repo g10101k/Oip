@@ -11,6 +11,7 @@ export interface ApiExceptionResponse {
 }
 
 export interface ApplicationRegistryItemDto {
+  applicationRegistryItemId?: number;
   code?: string | null;
   displayName?: string | null;
   baseUrl?: string | null;

@@ -36,10 +36,11 @@ export class ApplicationsApi<
     { code, ...query }: GetApplicationRegistryItemByCodeParams,
     params: RequestParams = {},
   ) =>
-    this.request<any, ApiExceptionResponse>({
+    this.request<ApplicationRegistryItemDto, ApiExceptionResponse>({
       path: `/api/applications/get-application-registry-item-by-code/${code}`,
       method: "GET",
       secure: true,
+      format: "json",
       ...params,
     });
   createApplicationRegistryItem = (

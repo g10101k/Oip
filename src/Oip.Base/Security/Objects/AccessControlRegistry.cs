@@ -76,6 +76,9 @@ public sealed class ResolvedObjectType
         var customIds = new List<int>();
         foreach (var right in rights)
         {
+            if (!Definition.IsAssignable(right))
+                throw new ArgumentException($"Right '{right}' cannot be assigned on '{Definition.Type}'.", nameof(rights));
+
             var bit = StandardRights.MaskOf(right);
             if (bit != 0)
                 mask |= bit;

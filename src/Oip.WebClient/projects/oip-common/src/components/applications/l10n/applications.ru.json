@@ -1,6 +1,7 @@
 {
   "applications": {
     "title": "Приложения",
+    "security": "Безопасность",
     "searchPlaceholder": "Фильтр по приложениям",
     "clear": "Сбросить фильтр",
     "add": "Добавить",

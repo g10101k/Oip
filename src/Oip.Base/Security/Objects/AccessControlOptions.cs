@@ -75,6 +75,7 @@ public sealed class SecurableObjectBuilder<TEntity> where TEntity : class
     private Expression<Func<TEntity, string?>>? _owner;
     private bool _fillOwnerOnInsert;
     private bool _storedRights;
+    private HashSet<string>? _assignableRights;
 
     internal SecurableObjectBuilder(string type)
     {
@@ -164,12 +165,21 @@ public sealed class SecurableObjectBuilder<TEntity> where TEntity : class
         return this;
     }
 
+    /// <summary>
+    /// Limits the rights that can be granted or denied explicitly. By default all rights are assignable.
+    /// </summary>
+    public SecurableObjectBuilder<TEntity> AssignableRights(params string[] codes)
+    {
+        _assignableRights = new HashSet<string>(codes, StringComparer.Ordinal);
+        return this;
+    }
+
     internal SecurableObjectDefinition Build()
     {
         if (_id is null)
             throw new InvalidOperationException($"Identifier of the object type '{_type}' is not configured.");
         return new SecurableObjectDefinition<TEntity>(_type, _id, _parentType, _parentId, _owner, _fillOwnerOnInsert,
-            _rights, _defaultAcl) { AcceptsStoredRights = _storedRights };
+            _rights, _defaultAcl) { AcceptsStoredRights = _storedRights, AssignableRights = _assignableRights };
     }
 }
 
@@ -214,6 +224,10 @@ public abstract class SecurableObjectDefinition
     /// Whether the type accepts rights added at run time, see <see cref="SecurableObjectBuilder{TEntity}.StoredRights" />.
     /// </summary>
     public bool AcceptsStoredRights { get; internal init; }
+
+    internal IReadOnlySet<string>? AssignableRights { get; init; }
+
+    internal bool IsAssignable(string code) => AssignableRights?.Contains(code) ?? true;
 
     /// <summary>
     /// Whether the type has an owner, see <see cref="SecurableObjectBuilder{TEntity}.Owner" />.

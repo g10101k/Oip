@@ -666,7 +666,7 @@ public sealed class ObjectAccessService<TContext>(
     private static AccessObjectTypeDto ToDto(ResolvedObjectType type) => new()
     {
         Code = type.Definition.Type,
-        Rights = type.RightCodes.Select(code => new AccessRightDto
+        Rights = type.RightCodes.Where(type.Definition.IsAssignable).Select(code => new AccessRightDto
         {
             Code = code,
             Name = type.Definition.Rights.FirstOrDefault(r => r.Code == code)?.Name

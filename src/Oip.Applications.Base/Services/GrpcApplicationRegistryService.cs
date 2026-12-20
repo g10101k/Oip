@@ -1,15 +1,22 @@
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Oip.Applications.Base.Grpc;
+using Oip.Base.Exceptions;
+using Oip.Base.Security.Objects;
 
 namespace Oip.Applications.Base.Services;
 
 /// <summary>
 /// gRPC application registry service.
 /// </summary>
-public class GrpcApplicationRegistryService(IApplicationRegistryService registryService)
+public class GrpcApplicationRegistryService(LocalApplicationRegistryService registryService)
     : Base.Grpc.GrpcApplicationRegistryService.GrpcApplicationRegistryServiceBase
 {
+    // The endpoint requires ServiceAccountPolicy. Internal callers without a user retain full access.
+    private static SubjectSet ResolveCaller(RegistryCaller? caller) => caller is null
+        ? new SubjectSet([], null, true, true)
+        : new SubjectSet(caller.SubjectKeys, null, true, caller.IsAdmin);
+
     public override async Task<ApplicationRegistryItemResponse> RegisterApplication(
         RegisterApplicationRequest request,
         ServerCallContext context)
@@ -24,9 +31,10 @@ public class GrpcApplicationRegistryService(IApplicationRegistryService registry
         GetApplicationRegistryItemsRequest request,
         ServerCallContext context)
     {
-        var applications = request.IncludeDisabled
+        var caller = ResolveCaller(request.Caller);
+        var applications = request.IncludeDisabled && caller.IsAdmin
             ? await registryService.GetAllApplicationRegistryItemsAsync(context.CancellationToken)
-            : await registryService.GetApplicationRegistryItemsAsync(context.CancellationToken);
+            : await registryService.GetEnabledAsync(caller, context.CancellationToken);
         var response = new ApplicationRegistryItemsResponse();
         response.Applications.AddRange(applications.Select(x => x.ToGrpc()));
         return response;
@@ -36,10 +44,16 @@ public class GrpcApplicationRegistryService(IApplicationRegistryService registry
         GetApplicationRegistryItemByCodeRequest request,
         ServerCallContext context)
     {
-        var result = await registryService.GetApplicationRegistryItemByCodeAsync(
-            request.Code,
-            context.CancellationToken);
-        return new ApplicationRegistryItemResponse { Application = result.ToGrpc() };
+        try
+        {
+            var result = await registryService.GetByCodeAsync(request.Code, ResolveCaller(request.Caller),
+                context.CancellationToken);
+            return new ApplicationRegistryItemResponse { Application = result.ToGrpc() };
+        }
+        catch (ApiException ex) when (ex.StatusCode == 404)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, ex.Message));
+        }
     }
 
     public override async Task<ApplicationRegistryItemResponse> CreateApplicationRegistryItem(

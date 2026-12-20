@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
@@ -17,6 +18,7 @@ import { ApplicationRegistryItemDto, ServiceType } from '../../api/applications-
 import { AppTitleService } from '../../services/app-title.service';
 import { L10nService } from '../../services/l10n.service';
 import { MsgService } from '../../services/msg.service';
+import { ObjectAclEditorComponent } from '../object-acl-editor/object-acl-editor.component';
 
 import en from './l10n/applications.en.json';
 import ru from './l10n/applications.ru.json';
@@ -49,6 +51,8 @@ interface ApplicationTableItem extends ApplicationRegistryItemDto {
     ToolbarModule,
     Tooltip,
     ConfirmDialog,
+    Dialog,
+    ObjectAclEditorComponent,
     TranslatePipe,
     InputText,
     SelectModule,
@@ -58,6 +62,21 @@ interface ApplicationTableItem extends ApplicationRegistryItemDto {
   selector: 'app-applications',
   template: `
     <p-confirmDialog></p-confirmDialog>
+    @if (securityApplication?.applicationRegistryItemId; as objectId) {
+      <p-dialog
+        [header]="('applications.security' | translate) + ' — ' + securityApplication.displayName"
+        [modal]="true"
+        [(visible)]="securityDialogVisible"
+        [draggable]="false"
+        [style]="{ width: '48rem', maxWidth: '95vw' }"
+        (onHide)="securityApplication = null">
+        <oip-object-acl-editor
+          apiBase="applications/access-control"
+          objectType="oip.application"
+          [objectId]="objectId"
+          (saved)="securityDialogVisible = false" />
+      </p-dialog>
+    }
     <div class="flex flex-col md:flex-row gap-4">
       <div class="card w-full">
         <div class="mb-4">
@@ -263,6 +282,18 @@ interface ApplicationTableItem extends ApplicationRegistryItemDto {
                       [pTooltip]="'applications.table.cancelTooltip' | translate"
                       (onClick)="cancelEdit(application)"></p-button>
                   } @else {
+                    @if (application.applicationRegistryItemId) {
+                      <p-button
+                        icon="pi pi-shield"
+                        rounded="true"
+                        text="true"
+                        severity="secondary"
+                        tooltipPosition="bottom"
+                        [disabled]="activeRowAction"
+                        [ariaLabel]="'applications.security' | translate"
+                        [pTooltip]="'applications.security' | translate"
+                        (onClick)="openSecurity(application)"></p-button>
+                    }
                     <p-button
                       icon="pi pi-pencil"
                       rounded="true"
@@ -313,6 +344,8 @@ export class ApplicationsComponent implements OnInit {
       }
     ];
   }
+  protected securityApplication: ApplicationTableItem | null = null;
+  protected securityDialogVisible = false;
   protected applications: ApplicationTableItem[] = [];
   protected visibleApplications: ApplicationTableItem[] = [];
   protected globalFilter = '';
@@ -382,6 +415,11 @@ export class ApplicationsComponent implements OnInit {
     };
     this.draftApplication._editModel.order = this.draftApplication.order ?? 0;
     this.syncVisibleApplications();
+  }
+
+  protected openSecurity(application: ApplicationTableItem): void {
+    this.securityApplication = application;
+    this.securityDialogVisible = true;
   }
 
   protected editApplication(application: ApplicationTableItem): void {

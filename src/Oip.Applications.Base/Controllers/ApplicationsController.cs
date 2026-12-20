@@ -47,6 +47,8 @@ public class ApplicationsController(IApplicationRegistryService registryService)
     [Authorize]
     [HttpGet("get-application-registry-item-by-code/{code}")]
     [ProducesResponseType<ApiExceptionResponse>(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType<ApiExceptionResponse>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ApplicationRegistryItemDto>(StatusCodes.Status200OK)]
     public Task<ApplicationRegistryItemDto> GetApplicationRegistryItemByCode(
         string code,
         CancellationToken cancellationToken = default)
