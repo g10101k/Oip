@@ -1,6 +1,5 @@
 # Publishes NuGet packages and the oip-common npm package for a published GitHub Release.
-# The file name is registered as a trusted publisher for oip-common on npmjs.com,
-# renaming it breaks the npm publish step.
+# NuGet and npm trusted publishing policies both require the file name release.yml.
 
 name: Release
 
@@ -60,14 +59,19 @@ jobs:
       - name: Build oip-common
         run: npx ng build oip-common
         working-directory: ./src/Oip.WebClient
-      - name: Publish nuget
+      - name: Sign in to NuGet.org with OIDC
+        uses: NuGet/login@v1
+        id: nuget
+        with:
+          user: g101k
+      - name: Publish NuGet packages
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: |
-          dotnet nuget push ./src/Oip.Base/bin/Release/*.nupkg --api-key ${{ secrets.NUGET_PUSH_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
-          dotnet nuget push ./src/Oip.Applications.Base/bin/Release/*.nupkg --api-key ${{ secrets.NUGET_PUSH_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
-          dotnet nuget push ./src/Oip.Discussions.Base/bin/Release/*.nupkg --api-key ${{ secrets.NUGET_PUSH_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
-          dotnet nuget push ./src/Oip.Notifications.Base/bin/Release/*.nupkg --api-key ${{ secrets.NUGET_PUSH_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
-          dotnet nuget push ./src/Oip.Users.Base/bin/Release/*.nupkg --api-key ${{ secrets.NUGET_PUSH_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
-          dotnet nuget push ./src/Oip.Cli/bin/Release/*.nupkg --api-key ${{ secrets.NUGET_PUSH_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+          for project in Oip.Base Oip.Applications.Base Oip.Discussions.Base Oip.Notifications.Base Oip.Users.Base Oip.Cli; do
+            dotnet nuget push "./src/$project/bin/Release/"*.nupkg \
+              --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
       - name: Publish npm
         run: npm publish
         working-directory: ./src/Oip.WebClient/dist/oip-common
