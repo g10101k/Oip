@@ -69,6 +69,8 @@ public class UserInfoDto
 /// </summary>
 public class NotificationDto
 {
+    internal long? DeliveryId { get; init; }
+
     /// <summary>
     /// User entity containing account identification and contact details
     /// </summary>
@@ -92,5 +94,5 @@ public class NotificationDto
     /// <summary>
     /// File attachments included with the notification
     /// </summary>
-    public Attachment[] Attachment { get; set; } = null!;
+    public Attachment[] Attachment { get; set; } = [];
 }

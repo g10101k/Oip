@@ -11,7 +11,7 @@ namespace Oip.Applications;
 
 internal static class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
         var logger = LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
         try
@@ -53,10 +53,12 @@ internal static class Program
             app.UseApplicationsService(settings);
 
             app.Run();
+            return 0;
         }
         catch (Exception e)
         {
             logger.Error(e, "Unhandled exception");
+            return 1;
         }
     }
 }

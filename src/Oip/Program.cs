@@ -18,9 +18,10 @@ namespace Oip;
 
 internal static class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
         var logger = LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
+        CancellationToken stopping = default;
         try
         {
             var settings = AppSettings.Initialize(args, false, true);
@@ -54,6 +55,7 @@ internal static class Program
             builder.Services.AddApplicationsService(settings);
 
             var app = builder.Build();
+            stopping = app.Lifetime.ApplicationStopping;
             app.UseOipSpa(settings);
             app.UseOipForwardedHeaders();
             app.AddRequestLocalization();
@@ -78,14 +80,17 @@ internal static class Program
             app.MigrateDemoCustomerTableContext();
 
             app.Run();
+            return 0;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
             logger.Info("Application execution cancelled, see logs for details.");
+            return 0;
         }
         catch (Exception e)
         {
             logger.Error(e, "Unhandled exception");
+            return 1;
         }
         finally
         {

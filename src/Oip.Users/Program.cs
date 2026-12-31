@@ -15,7 +15,7 @@ namespace Oip.Users;
 
 internal static class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
         var logger = LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
         try
@@ -24,8 +24,8 @@ internal static class Program
 
             if (settings.ServiceAddingMode != AddingMode.Service)
             {
-                logger.Warn("Oip.Users must be configured with ServiceAddingMode.Service.");
-                return;
+                logger.Error("Oip.Users must be configured with ServiceAddingMode.Service.");
+                return 1;
             }
 
             var builder = WebApplication.CreateBuilder(settings.AppSettingsOptions.ProgramArguments);
@@ -73,10 +73,12 @@ internal static class Program
             app.UseUsersService(settings);
             app.MapOpenTelemetry(settings);
             app.Run();
+            return 0;
         }
         catch (Exception e)
         {
             logger.Error(e, "Unhandled exception");
+            return 1;
         }
     }
 }

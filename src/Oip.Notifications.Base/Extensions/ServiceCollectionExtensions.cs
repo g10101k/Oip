@@ -62,6 +62,7 @@ public static class ServiceCollectionExtensions
     {
         services.TryAddSingleton<CryptService>();
         services.TryAddSingleton<ChannelService>();
+        services.AddHostedService<SmtpDeliveryWorker>();
         services.TryAddScoped<NotificationService>();
         services.AddStartupTask<ChannelStartup>();
         return services;

@@ -4,8 +4,10 @@ using Grpc.Core;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Oip.Base.Services;
+using Oip.Notifications.Base.Channels;
 using Oip.Notifications.Base.Data.Entities;
 using Oip.Notifications.Base.Data.Repositories;
+using DeliveryState = Oip.Notifications.Base.Data.Enums.DeliveryStatus;
 using EmptyResponse = Google.Protobuf.WellKnownTypes.Empty;
 
 namespace Oip.Notifications.Base.Services;
@@ -820,6 +822,9 @@ public class NotificationService(
 
                     foreach (var channel in activeTemplate.NotificationTemplateChannels)
                     {
+                        if (!channel.NotificationChannel.IsActive)
+                            continue;
+
                         foreach (var userNotify in messages)
                         {
                             var notificationUser = new NotificationUserEntity
@@ -829,18 +834,18 @@ public class NotificationService(
                                 Subject = userNotify.Subject,
                                 Message = userNotify.Message,
                                 Importance = userNotify.Importance,
-                                NotificationChannelId = channel.NotificationChannelId,
-                                SentAt = DateTimeOffset.UtcNow
+                                NotificationChannelId = channel.NotificationChannelId
                             };
 
-                            var notified = channelService.Notify(channel.NotificationChannel.Code,
-                                userRepository.Users[userNotify.UserId],
-                                userNotify.Subject,
-                                userNotify.Message,
-                                importanceLevel: activeTemplate.Importance);
-
-                            if (notified)
+                            var recipient = userRepository.Users[userNotify.UserId];
+                            if (channel.NotificationChannel.Code == typeof(SmtpChannel).FullName)
                             {
+                                await QueueEmailAsync(notificationUser, recipient);
+                            }
+                            else if (channelService.Notify(channel.NotificationChannel.Code, recipient,
+                                         userNotify.Subject, userNotify.Message, activeTemplate.Importance))
+                            {
+                                notificationUser.SentAt = DateTimeOffset.UtcNow;
                                 await notificationUserRepository.AddAsync(notificationUser);
                             }
                         }
@@ -854,6 +859,34 @@ public class NotificationService(
         {
             logger.LogError(ex, "Error creating notification");
             throw new RpcException(new Status(StatusCode.Internal, "Failed to create notification"));
+        }
+    }
+
+    private async Task QueueEmailAsync(NotificationUserEntity notification, UserCacheDto user)
+    {
+        var delivery = new NotificationDeliveryEntity
+        {
+            NotificationUser = notification,
+            NotificationChannelId = notification.NotificationChannelId!.Value,
+            UserId = user.UserId,
+            CreatedAt = DateTimeOffset.UtcNow,
+            Status = DeliveryState.Pending
+        };
+        await notificationDeliveryRepository.AddAsync(delivery);
+
+        var queued = channelService.Notify(typeof(SmtpChannel).FullName!, new NotificationDto
+        {
+            DeliveryId = delivery.NotificationDeliveryId,
+            User = new UserInfoDto { UserId = user.UserId, Email = user.Email },
+            Subject = notification.Subject,
+            Message = notification.Message,
+            ImportanceLevel = notification.Importance
+        });
+        if (!queued)
+        {
+            delivery.Status = DeliveryState.Failed;
+            delivery.ErrorMessage = "SMTP channel unavailable";
+            await notificationDeliveryRepository.UpdateAsync(delivery);
         }
     }
 
@@ -1060,7 +1093,46 @@ public class NotificationService(
         }
     }
 
-    // Notification Delivery Management
+    // The protobuf enum reserves zero for Unspecified, while the database uses zero for Pending.
+    private static DeliveryState ToDeliveryState(DeliveryStatus status) => status switch
+    {
+        DeliveryStatus.Pending => DeliveryState.Pending,
+        DeliveryStatus.Processing => DeliveryState.Processing,
+        DeliveryStatus.Sent => DeliveryState.Sent,
+        DeliveryStatus.Delivered => DeliveryState.Delivered,
+        DeliveryStatus.Failed => DeliveryState.Failed,
+        DeliveryStatus.Cancelled => DeliveryState.Cancelled,
+        _ => throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid delivery status"))
+    };
+
+    private static NotificationDelivery ToDelivery(NotificationDeliveryEntity entity)
+    {
+        var delivery = new NotificationDelivery
+        {
+            NotificationDeliveryId = entity.NotificationDeliveryId,
+            NotificationUserId = entity.NotificationUserId,
+            UserId = entity.UserId,
+            NotificationChannelId = entity.NotificationChannelId,
+            Status = entity.Status switch
+            {
+                DeliveryState.Pending => DeliveryStatus.Pending,
+                DeliveryState.Processing => DeliveryStatus.Processing,
+                DeliveryState.Sent => DeliveryStatus.Sent,
+                DeliveryState.Delivered => DeliveryStatus.Delivered,
+                DeliveryState.Failed => DeliveryStatus.Failed,
+                DeliveryState.Cancelled => DeliveryStatus.Cancelled,
+                _ => DeliveryStatus.Unspecified
+            },
+            RetryCount = entity.RetryCount,
+            CreatedAt = entity.CreatedAt.ToString("o")
+        };
+        if (entity.ExternalId is not null) delivery.ExternalId = entity.ExternalId;
+        if (entity.ErrorMessage is not null) delivery.ErrorMessage = entity.ErrorMessage;
+        if (entity.SentAt.HasValue) delivery.SentAt = entity.SentAt.Value.ToString("o");
+        if (entity.DeliveredAt.HasValue) delivery.DeliveredAt = entity.DeliveredAt.Value.ToString("o");
+        return delivery;
+    }
+
     /// <summary>
     /// Retrieves the delivery details of a specific notification by its delivery identifier
     /// </summary>
@@ -1079,23 +1151,7 @@ public class NotificationService(
                     $"Notification delivery with ID {request.NotificationDeliveryId} not found"));
             }
 
-            return new GetNotificationDeliveryResponse
-            {
-                Delivery = new NotificationDelivery
-                {
-                    NotificationDeliveryId = delivery.NotificationDeliveryId,
-                    NotificationUserId = delivery.NotificationUserId,
-                    UserId = delivery.UserId,
-                    NotificationChannelId = delivery.NotificationChannelId,
-                    Status = (DeliveryStatus)(int)delivery.Status,
-                    ExternalId = delivery.ExternalId,
-                    ErrorMessage = delivery.ErrorMessage,
-                    RetryCount = delivery.RetryCount,
-                    CreatedAt = delivery.CreatedAt.ToString("o"),
-                    SentAt = delivery.SentAt?.ToString("o"),
-                    DeliveredAt = delivery.DeliveredAt?.ToString("o")
-                }
-            };
+            return new GetNotificationDeliveryResponse { Delivery = ToDelivery(delivery) };
         }
         catch (RpcException)
         {
@@ -1121,32 +1177,17 @@ public class NotificationService(
         {
             await notificationDeliveryRepository.UpdateStatusAsync(
                 request.NotificationDeliveryId,
-                (Data.Enums.DeliveryStatus)(int)request.Status,
-                request.ExternalId,
-                request.ErrorMessage);
+                ToDeliveryState(request.Status),
+                request.HasExternalId ? request.ExternalId : null,
+                request.HasErrorMessage ? request.ErrorMessage : null);
 
             var delivery = await notificationDeliveryRepository.GetByIdAsync(request.NotificationDeliveryId);
-
             if (delivery != null)
-            {
-                return new UpdateNotificationDeliveryStatusResponse
-                {
-                    Delivery = new NotificationDelivery
-                    {
-                        NotificationDeliveryId = delivery.NotificationDeliveryId,
-                        NotificationUserId = delivery.NotificationUserId,
-                        UserId = delivery.UserId,
-                        NotificationChannelId = delivery.NotificationChannelId,
-                        Status = (DeliveryStatus)(int)delivery.Status,
-                        ExternalId = delivery.ExternalId,
-                        ErrorMessage = delivery.ErrorMessage,
-                        RetryCount = delivery.RetryCount,
-                        CreatedAt = delivery.CreatedAt.ToString("o"),
-                        SentAt = delivery.SentAt?.ToString("o"),
-                        DeliveredAt = delivery.DeliveredAt?.ToString("o")
-                    }
-                };
-            }
+                return new UpdateNotificationDeliveryStatusResponse { Delivery = ToDelivery(delivery) };
+        }
+        catch (RpcException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -1181,7 +1222,7 @@ public class NotificationService(
             else if (request.HasStatusFilter)
             {
                 deliveries = await notificationDeliveryRepository.GetByStatusAsync(
-                    (Data.Enums.DeliveryStatus)(int)request.StatusFilter);
+                    ToDeliveryState(request.StatusFilter));
             }
             else
             {
@@ -1189,20 +1230,7 @@ public class NotificationService(
             }
 
             var response = new ListNotificationDeliveriesResponse();
-            response.Deliveries.AddRange(deliveries.Select(d => new NotificationDelivery
-            {
-                NotificationDeliveryId = d.NotificationDeliveryId,
-                NotificationUserId = d.NotificationUserId,
-                UserId = d.UserId,
-                NotificationChannelId = d.NotificationChannelId,
-                Status = (DeliveryStatus)(int)d.Status,
-                ExternalId = d.ExternalId,
-                ErrorMessage = d.ErrorMessage,
-                RetryCount = d.RetryCount,
-                CreatedAt = d.CreatedAt.ToString("o"),
-                SentAt = d.SentAt?.ToString("o"),
-                DeliveredAt = d.DeliveredAt?.ToString("o")
-            }));
+            response.Deliveries.AddRange(deliveries.Select(ToDelivery));
 
             // In a real implementation, you would implement proper pagination
             response.Pagination = new PaginationResponse
@@ -1214,6 +1242,10 @@ public class NotificationService(
             };
 
             return response;
+        }
+        catch (RpcException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
