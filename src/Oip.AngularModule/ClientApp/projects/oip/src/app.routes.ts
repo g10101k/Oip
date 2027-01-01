@@ -4,8 +4,7 @@ import {
   moduleAccessGuard,
   AccessComponent,
   NotfoundComponent,
-  AppLayoutComponent,
-  DiscussionComponent
+  AppLayoutComponent
 } from 'oip-common';
 import { inject } from '@angular/core';
 

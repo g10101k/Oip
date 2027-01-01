@@ -23,13 +23,13 @@ import ru from './l10n/block-loader.ru.json';
   template: `
     @if (visible()) {
       <div
+        aria-busy="true"
+        aria-live="polite"
         class="animate-fadein fixed inset-0 z-[1200] flex flex-col items-center justify-center gap-4 bg-surface-0/70 dark:bg-surface-900/70"
         role="status"
-        aria-live="polite"
-        aria-busy="true"
-        (pointerdown)="$event.preventDefault()"
-        (contextmenu)="$event.preventDefault()">
-        <p-progress-spinner [style]="{ width: '3rem', height: '3rem' }" animationDuration=".8s" strokeWidth="4" />
+        (contextmenu)="$event.preventDefault()"
+        (pointerdown)="$event.preventDefault()">
+        <p-progress-spinner animationDuration=".8s" strokeWidth="4" [style]="{ width: '3rem', height: '3rem' }" />
         <span class="text-color font-medium">{{ 'blockLoader.loading' | translate }}</span>
       </div>
     }

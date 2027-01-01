@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { SecurityService } from './security.service';
+import { CurrentUser, SecurityService } from './security.service';
 import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { UserProfileApi } from '../api/user-profile.api';
 import { MsgService } from './msg.service';
@@ -33,7 +33,7 @@ export class UserService {
   /**
    * Stores the user's photo as a data URL or binary blob, depending on how it's processed.
    */
-  photo: any = null;
+  photo: string | null = null;
 
   /**
    * Indicates whether the user photo has finished loading.
@@ -126,7 +126,7 @@ export class UserService {
     reader.addEventListener(
       'load',
       () => {
-        this.photo = reader.result;
+        this.photo = typeof reader.result === 'string' ? reader.result : null;
       },
       false
     );
@@ -148,7 +148,7 @@ export class UserService {
     );
   }
 
-  private getCurrentUserPhotoKey(user: any): string | null {
+  private getCurrentUserPhotoKey(user: CurrentUser | null): string | null {
     return user?.sub || user?.userName || user?.preferred_username || user?.displayName || user?.name || null;
   }
 }

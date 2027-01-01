@@ -258,7 +258,7 @@ export class CustomElementExtensionModuleHostComponent
     this.addListener(element, OIP_EXTENSION_EVENTS.navigate, (event) => {
       const detail = (event as CustomEvent<OipExtensionNavigateEvent>).detail;
       if (detail?.commands) {
-        void this.router.navigate(detail.commands as any[]);
+        void this.router.navigate(detail.commands);
       } else if (detail?.url) {
         void this.router.navigateByUrl(detail.url);
       }

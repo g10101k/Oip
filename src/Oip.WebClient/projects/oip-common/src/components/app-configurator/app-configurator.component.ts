@@ -24,9 +24,9 @@ import ru from './l10n/app-configurator.ru.json';
             optionValue="value"
             [allowEmpty]="false"
             [disabled]="disabled()"
-            [options]="themes.presets"
             [ngModel]="selected().preset"
             [ngModelOptions]="{ standalone: true }"
+            [options]="themes.presets"
             (ngModelChange)="change({ preset: $event })" />
         </fieldset>
         @for (group of colorGroups(); track group.key) {
@@ -35,16 +35,16 @@ import ru from './l10n/app-configurator.ru.json';
             <div class="flex flex-wrap gap-2">
               @for (color of group.colors; track color.name) {
                 <button
-                  type="button"
                   class="h-7 w-7 rounded-full border border-surface cursor-pointer"
-                  [id]="'oip-app-configurator-' + group.key + '-color-' + color.name"
-                  [class.ring-2]="selected()[group.key] === color.name"
-                  [class.ring-offset-2]="selected()[group.key] === color.name"
-                  [style.background-color]="color.name === 'noir' ? 'var(--p-text-color)' : color.palette[500]"
+                  type="button"
                   [attr.aria-label]="color.name"
                   [attr.aria-pressed]="selected()[group.key] === color.name"
-                  [title]="color.name"
+                  [class.ring-2]="selected()[group.key] === color.name"
+                  [class.ring-offset-2]="selected()[group.key] === color.name"
                   [disabled]="disabled()"
+                  [id]="'oip-app-configurator-' + group.key + '-color-' + color.name"
+                  [style.background-color]="color.name === 'noir' ? 'var(--p-text-color)' : color.palette[500]"
+                  [title]="color.name"
                   (click)="changeColor(group.key, color.name)"></button>
               }
             </div>
@@ -52,8 +52,8 @@ import ru from './l10n/app-configurator.ru.json';
         }
       </div>
       <section
-        id="oip-site-palette-preview"
         class="self-start rounded-border border border-surface bg-[var(--p-content-background)] p-4 text-color"
+        id="oip-site-palette-preview"
         [attr.style]="previewStyle()">
         <h2 class="!mb-2 text-base font-semibold">{{ 'app-configurator.preview' | translate }}</h2>
         <p class="mb-4 text-muted-color">{{ 'app-configurator.previewText' | translate }}</p>

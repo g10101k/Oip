@@ -7,7 +7,7 @@ type RefreshCustomParams = { [key: string]: string | number | boolean };
 
 export type AuthSessionRefreshResult = {
   isAuthenticated: boolean;
-  userData: any;
+  userData: CurrentUser | null;
 };
 
 export type AuthCsrfToken = {
@@ -23,7 +23,10 @@ type AuthSessionResponse = {
   roles: string[];
 };
 
-type CurrentUser = {
+export type AuthPayload = CurrentUser & { realm_access: { roles: string[] } };
+
+export type CurrentUser = {
+  sub?: string;
   userName?: string;
   displayName?: string;
   email?: string;
@@ -45,9 +48,9 @@ export abstract class SecurityService {
 
   abstract isTokenExpired(): Observable<boolean>;
 
-  abstract getCurrentUser(): any;
+  abstract getCurrentUser(): CurrentUser | null;
 
-  abstract getCurrentUser$(): Observable<any>;
+  abstract getCurrentUser$(): Observable<CurrentUser | null>;
 
   abstract forceRefreshSession(
     customParams?: RefreshCustomParams,
@@ -60,7 +63,7 @@ export abstract class SecurityService {
 
   abstract authorize(returnUrl?: string): void;
 
-  abstract payload: BehaviorSubject<any>;
+  abstract payload: BehaviorSubject<AuthPayload | null>;
 }
 
 @Injectable()
@@ -69,10 +72,10 @@ export class BffSecurityService implements OnDestroy, SecurityService {
 
   private readonly http = inject(HttpClient);
   private readonly authenticated = new BehaviorSubject<boolean | null>(null);
-  private readonly currentUser = new BehaviorSubject<any>(null);
+  private readonly currentUser = new BehaviorSubject<CurrentUser | null>(null);
   private readonly csrfToken = new ReplaySubject<AuthCsrfToken | null>(1);
 
-  public readonly payload = new BehaviorSubject<any>(null);
+  public readonly payload = new BehaviorSubject<AuthPayload | null>(null);
 
   auth(): void {
     this.http
@@ -121,11 +124,11 @@ export class BffSecurityService implements OnDestroy, SecurityService {
     return of(false);
   }
 
-  getCurrentUser(): any {
+  getCurrentUser(): CurrentUser | null {
     return this.currentUser.getValue();
   }
 
-  getCurrentUser$(): Observable<any> {
+  getCurrentUser$(): Observable<CurrentUser | null> {
     return this.currentUser.asObservable();
   }
 
@@ -222,7 +225,7 @@ export class BffSecurityService implements OnDestroy, SecurityService {
 
   private normalizeReturnUrl(returnUrl?: string): string {
     const candidate = returnUrl?.trim();
-    if (!candidate || /[\u0000-\u001f\u007f\\]/.test(candidate)) {
+    if (!candidate || candidate.includes('\\') || [...candidate].some((char) => char < ' ' || char === '\u007f')) {
       return '/';
     }
 

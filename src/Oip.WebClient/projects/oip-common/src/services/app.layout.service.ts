@@ -49,7 +49,7 @@ export class LayoutService {
 
   private readonly configUpdate = new Subject<AppConfig>();
 
-  private readonly overlayOpen = new Subject<any>();
+  private readonly overlayOpen = new Subject<void>();
 
   private readonly menuSource = new Subject<MenuChangeEvent>();
 
@@ -170,7 +170,7 @@ export class LayoutService {
   }
 
   private handleDarkModeTransition(config: AppConfig): void {
-    if ((document as any).startViewTransition) {
+    if (document.startViewTransition) {
       this.startViewTransition(config);
     } else {
       this.toggleDarkMode(config);
@@ -179,7 +179,7 @@ export class LayoutService {
   }
 
   private startViewTransition(config: AppConfig): void {
-    const transition = (document as any).startViewTransition(() => {
+    const transition = document.startViewTransition(() => {
       this.toggleDarkMode(config);
     });
 
@@ -211,7 +211,7 @@ export class LayoutService {
       this.layoutState.update((prev) => ({ ...prev, overlayMenuActive: !this.layoutState().overlayMenuActive }));
 
       if (this.layoutState().overlayMenuActive) {
-        this.overlayOpen.next(null);
+        this.overlayOpen.next();
       }
     }
 
@@ -227,7 +227,7 @@ export class LayoutService {
       }));
 
       if (this.layoutState().staticMenuMobileActive) {
-        this.overlayOpen.next(null);
+        this.overlayOpen.next();
       }
     }
   }
@@ -243,7 +243,10 @@ export class LayoutService {
   onConfigUpdate() {
     this._config = { ...this.layoutConfig() };
     this.configUpdate.next(this.layoutConfig());
-    const { preset, primary, surface, ...preferences } = this._config;
+    const preferences = { ...this._config };
+    delete preferences.preset;
+    delete preferences.primary;
+    delete preferences.surface;
     localStorage.setItem('layoutConfig', JSON.stringify(preferences));
   }
 

@@ -21,10 +21,10 @@ import ru from './l10n/notfound.ru.json';
           [attr.aria-label]="'notfound.errorCode' | translate">
           <span aria-hidden="true">4</span>
           <span
+            aria-hidden="true"
             class="mx-[0.04em] flex size-[0.74em] items-center justify-center rounded-full border-[0.1em] border-current"
-            style="background: color-mix(in srgb, var(--primary-color), transparent 90%)"
-            aria-hidden="true">
-            <logo style="--logo-max-width: 0.4em; --logo-max-height: 0.4em" class="w-full" />
+            style="background: color-mix(in srgb, var(--primary-color), transparent 90%)">
+            <logo class="w-full" style="--logo-max-width: 0.4em; --logo-max-height: 0.4em" />
           </span>
           <span aria-hidden="true">4</span>
         </div>
@@ -34,15 +34,15 @@ import ru from './l10n/notfound.ru.json';
         <p class="mb-8 max-w-md text-surface-600 dark:text-surface-200">{{ 'notfound.description' | translate }}</p>
         <div class="flex flex-wrap justify-center gap-3">
           <p-button
-            id="oip-app-notfound-go-back-button"
             icon="pi pi-arrow-left"
+            id="oip-app-notfound-go-back-button"
             severity="secondary"
-            [outlined]="true"
             [label]="'notfound.back' | translate"
+            [outlined]="true"
             (onClick)="goBack()" />
           <p-button
-            id="oip-app-notfound-go-to-home-button"
             icon="pi pi-home"
+            id="oip-app-notfound-go-to-home-button"
             routerLink="/"
             [label]="'notfound.button' | translate" />
         </div>

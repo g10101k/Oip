@@ -49,6 +49,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Oip.Discussions.Base", "Oip
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ExternalModuleExamples", "ExternalModuleExamples", "{155F490C-E5EF-45AA-A7A9-0200113FF595}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Oip.IntegrationTest", "Oip.IntegrationTest\Oip.IntegrationTest.csproj", "{B2A7662D-E5C5-4E50-BEEC-514243B25170}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -259,6 +261,18 @@ Global
 		{A2A0DC0F-779B-4FBD-B639-BBE77E66F435}.Release|x64.Build.0 = Release|Any CPU
 		{A2A0DC0F-779B-4FBD-B639-BBE77E66F435}.Release|x86.ActiveCfg = Release|Any CPU
 		{A2A0DC0F-779B-4FBD-B639-BBE77E66F435}.Release|x86.Build.0 = Release|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Debug|x64.Build.0 = Debug|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Debug|x86.Build.0 = Debug|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Release|x64.ActiveCfg = Release|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Release|x64.Build.0 = Release|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Release|x86.ActiveCfg = Release|Any CPU
+		{B2A7662D-E5C5-4E50-BEEC-514243B25170}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

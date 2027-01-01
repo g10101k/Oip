@@ -26,18 +26,18 @@
     qa-id="oip-discussion-composer">
     <div class="flex gap-1 px-2 pt-2" role="tablist">
       <button
+        class="composer-tab"
         role="tab"
         type="button"
-        class="composer-tab"
         [attr.aria-selected]="!previewMode"
         [class.composer-tab-active]="!previewMode"
         (click)="previewMode = false">
         {{ "discussionComponent.write" | translate }}
       </button>
       <button
+        class="composer-tab"
         role="tab"
         type="button"
-        class="composer-tab"
         [attr.aria-selected]="previewMode"
         [class.composer-tab-active]="previewMode"
         (click)="previewMode = true">
@@ -113,7 +113,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 border-t border-surface px-2 py-2">
       <div class="flex items-center gap-1">
-        <label class="file-trigger" [pTooltip]="'discussionComponent.attachFiles' | translate" tooltipPosition="top">
+        <label class="file-trigger" tooltipPosition="top" [pTooltip]="'discussionComponent.attachFiles' | translate">
           <p-button
             icon="pi pi-paperclip"
             severity="secondary"
@@ -375,7 +375,7 @@
                       </div>
                       <div class="overflow-hidden rounded-lg border border-surface text-sm">
                         <div class="history-row history-old">
-                          <span class="history-sign" aria-hidden="true">−</span>
+                          <span aria-hidden="true" class="history-sign">−</span>
                           <div
                             class="history-markdown min-w-0 flex-1"
                             qa-id="oip-discussion-history-old"
@@ -383,7 +383,7 @@
                             [innerHTML]="renderMarkdown(item.oldContent)"></div>
                         </div>
                         <div class="history-row history-new">
-                          <span class="history-sign" aria-hidden="true">+</span>
+                          <span aria-hidden="true" class="history-sign">+</span>
                           <div
                             class="history-markdown min-w-0 flex-1"
                             qa-id="oip-discussion-history-new"

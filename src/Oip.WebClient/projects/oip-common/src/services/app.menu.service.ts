@@ -20,7 +20,7 @@ export class MenuService {
   private readonly layoutService = inject(LayoutService);
   menuSource$ = this.menuSource.asObservable();
   resetSource$ = this.resetSource.asObservable();
-  contextMenuItem: any;
+  contextMenuItem: ModuleInstanceDto | null = null;
 
   public menu: ModuleInstanceDto[] = [];
 

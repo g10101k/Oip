@@ -5,7 +5,7 @@ import { Component, input, linkedSignal } from '@angular/core';
   standalone: true,
   template: `
     @if (!loadFailed() && src(); as url) {
-      <img [src]="url" (error)="loadFailed.set(true)" alt="" />
+      <img alt="" [src]="url" (error)="loadFailed.set(true)" />
     }
   `,
   styles: `

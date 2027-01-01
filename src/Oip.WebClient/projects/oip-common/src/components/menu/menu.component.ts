@@ -4,7 +4,7 @@ import { ButtonModule } from 'primeng/button';
 import { SecurityService } from '../../services/security.service';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 import { DialogModule } from 'primeng/dialog';
-import { MenuItemCommandEvent, PrimeIcons } from 'primeng/api';
+import { PrimeIcons } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
 import { MenuItemComponent } from './menu-item.component';
@@ -74,7 +74,7 @@ export class MenuComponent implements OnInit {
     this.menuService.loadMenu().then();
   }
 
-  private newClick(e: MenuItemCommandEvent) {
+  private newClick() {
     this.menuItemCreateDialogComponent.showDialog();
   }
 
@@ -91,7 +91,7 @@ export class MenuComponent implements OnInit {
       {
         label: this.translateService.instant('menuComponent.new'),
         icon: PrimeIcons.PLUS,
-        command: (event) => this.newClick(event)
+        command: () => this.newClick()
       }
     ];
     this.contextMenu.show($event);

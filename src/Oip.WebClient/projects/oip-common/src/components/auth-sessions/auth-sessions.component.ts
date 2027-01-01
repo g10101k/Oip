@@ -66,28 +66,28 @@ L10nService.registerTranslations({en, ru});
                   (onClick)="refreshAction()"></p-button>
                 <p-button
                   icon="pi pi-power-off"
+                  id="oip-auth-sessions-terminate-all"
                   rounded="true"
                   severity="danger"
                   text="true"
                   tooltipPosition="bottom"
-                  id="oip-auth-sessions-terminate-all"
                   [disabled]="loading || !hasOtherSessionsThanCurrent"
                   [pTooltip]="'auth-sessions.terminateAllTooltip' | translate"
                   (onClick)="terminateAllSessions()"></p-button>
                 <input
                   class="w-full md:w-96"
+                  id="oip-auth-sessions-filter"
                   pInputText
                   type="text"
-                  id="oip-auth-sessions-filter"
                   [placeholder]="'auth-sessions.filterPlaceholder' | translate"
                   [(ngModel)]="userFilter"/>
                 <p-button
                   icon="pi pi-filter-slash"
+                  id="oip-auth-sessions-clear-filter"
                   rounded="true"
                   severity="secondary"
                   text="true"
                   tooltipPosition="bottom"
-                  id="oip-auth-sessions-clear-filter"
                   [disabled]="!userFilter"
                   [pTooltip]="'auth-sessions.clearFilterTooltip' | translate"
                   (onClick)="userFilter = ''"></p-button>
@@ -98,12 +98,12 @@ L10nService.registerTranslations({en, ru});
         <p-table
           class="mt-4"
           dataKey="sessionId"
+          sortField="lastActivityUtc"
+          [loading]="loading"
           [paginator]="true"
           [rows]="50"
-          sortField="lastActivityUtc"
           [sortOrder]="-1"
-          [value]="filteredSessions"
-          [loading]="loading">
+          [value]="filteredSessions">
           <ng-template pTemplate="header">
             <tr>
               <th pSortableColumn="userName">
@@ -152,7 +152,7 @@ L10nService.registerTranslations({en, ru});
               <td>{{ session.expiresUtc | date: layoutService.dateTimeFormat() }}</td>
               <td>{{ session.lastActivityUtc | date: layoutService.dateTimeFormat() }}</td>
               <td>{{ session.ipAddress }}</td>
-              <td class="max-w-80 truncate" [pTooltip]="session.userAgent" tooltipPosition="top">
+              <td class="max-w-80 truncate" tooltipPosition="top" [pTooltip]="session.userAgent">
                 {{ session.userAgent }}
               </td>
               <td>

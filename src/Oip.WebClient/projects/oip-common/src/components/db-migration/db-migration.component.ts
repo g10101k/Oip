@@ -91,12 +91,12 @@ export interface ApplyMigrationRequest {
             class="mt-4"
             dataKey="name"
             sortField="name"
-            [sortOrder]="1"
+            [globalFilterFields]="['name']"
+            [loading]="loading"
             [paginator]="true"
             [rows]="50"
-            [globalFilterFields]="['name']"
-            [value]="data"
-            [loading]="loading">
+            [sortOrder]="1"
+            [value]="data">
             <ng-template pTemplate="header">
               <tr>
                 <th pSortableColumn="name" scope="col">
@@ -116,7 +116,7 @@ export interface ApplyMigrationRequest {
                   {{ 'db-migration.columns.pending' | translate }}
                   <p-sortIcon field="pending"></p-sortIcon>
                 </th>
-                <th style="width: 4rem" scope="col"></th>
+                <th scope="col" style="width: 4rem"></th>
               </tr>
             </ng-template>
             <ng-template let-migration pTemplate="body">

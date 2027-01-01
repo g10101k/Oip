@@ -16,8 +16,8 @@ export class TableFilterService {
    * Updates filter state
    * @param filters
    */
-  public updateFiltersState(filters: any) {
-    const hasFilters = Object.values(filters).some((filterArray: any) => {
+  public updateFiltersState(filters: Table['filters']) {
+    const hasFilters = Object.values(filters).some((filterArray) => {
       if (Array.isArray(filterArray)) {
         return filterArray.some((filter) => !!filter.value);
       }
@@ -46,7 +46,7 @@ export class TableFilterService {
    * @param {Table} table
    * @param {FilterMetadata | FilterMetadata[]} filters
    */
-  public updateFilterFieldStates(table: Table, filters: FilterMetadata | FilterMetadata[]) {
+  public updateFilterFieldStates(table: Table, filters: Table['filters']) {
     if (table && filters) {
       Object.keys(filters).forEach((field) => {
         const filter = filters[field];

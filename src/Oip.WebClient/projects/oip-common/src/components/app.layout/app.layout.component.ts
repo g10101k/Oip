@@ -2,7 +2,7 @@ import { Component, Renderer2, ViewChild, OnDestroy, inject } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
-import { AppTopbar } from '../top-bar/top-bar.component';
+import { AppTopbarComponent } from '../top-bar/top-bar.component';
 import { FooterComponent } from '../footer/footer.component';
 import { LayoutService } from '../../services/app.layout.service';
 import { SidebarComponent } from '../sidebar/sidebar.component';
@@ -16,7 +16,7 @@ import { DefaultSecretsBannerComponent } from '../default-secrets-banner/default
   standalone: true,
   imports: [
     CommonModule,
-    AppTopbar,
+    AppTopbarComponent,
     SidebarComponent,
     RouterModule,
     FooterComponent,
@@ -53,7 +53,7 @@ export class AppLayoutComponent implements OnDestroy {
 
   @ViewChild(SidebarComponent) appSidebar!: SidebarComponent;
 
-  @ViewChild(AppTopbar) appTopBar!: AppTopbar;
+  @ViewChild(AppTopbarComponent) appTopBar!: AppTopbarComponent;
 
   constructor() {
     this.overlayMenuOpenSubscription = this.layoutService.overlayOpen$.subscribe(() => {

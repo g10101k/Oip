@@ -11,7 +11,7 @@ export {
   SubjectDto,
   UpdateObjectAclRequest
 } from './dtos/object-acl.dto';
-export { AppTopbar } from './components/top-bar/top-bar.component';
+export { AppTopbarComponent, AppTopbarComponent as AppTopbar } from './components/top-bar/top-bar.component';
 export { FooterComponent } from './components/footer/footer.component';
 export { MenuComponent } from './components/menu/menu.component';
 export { AppLayoutComponent } from './components/app.layout/app.layout.component';
@@ -47,7 +47,7 @@ export { NoSettingsDto } from './dtos/no-settings.dto';
 
 // Services
 export { TopBarService } from './services/top-bar.service';
-export { AuthCsrfToken, BffSecurityService, SecurityService } from './services/security.service';
+export { AuthCsrfToken, CurrentUser, AuthPayload, BffSecurityService, SecurityService } from './services/security.service';
 export { MsgService } from './services/msg.service';
 export { AuthGuardService } from './services/auth-guard.service';
 export { moduleAccessGuard, ModuleAccessRouteData } from './services/module-access-guard.service';

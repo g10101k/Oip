@@ -63,16 +63,15 @@ export function convertToPrimeNgDateFormat(dateformat: string): string {
  * Convert all properties of an object with string dates to Date objects
  * @param obj
  */
-export function restoreDates(obj: any) {
+export function restoreDates(obj: unknown): unknown {
   if (obj === null || typeof obj !== 'object') return obj;
 
   if (Array.isArray(obj)) {
     return obj.map((item) => restoreDates(item));
   }
 
-  const result = {};
-  for (const key in obj) {
-    const value = obj[key];
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
 
     if (typeof value === 'string' && isIsoDate(value)) {
       result[key] = new Date(value);

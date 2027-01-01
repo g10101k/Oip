@@ -50,7 +50,7 @@ const PREVIEW_REFRESH_MS = 30_000;
 
       <div class="card !mb-0 flex flex-col items-start gap-2">
         <label class="font-semibold" for="oip-app-config-menu-mode">{{ 'config.menuMode' | translate }}</label>
-        <p-select inputId="oip-app-config-menu-mode" [options]="menuModes" [ngModel]="layoutService.layoutConfig().menuMode"
+        <p-select inputId="oip-app-config-menu-mode" [ngModel]="layoutService.layoutConfig().menuMode" [options]="menuModes"
           (ngModelChange)="changeMenuMode($event)">
           <ng-template #selectedItem let-mode>{{ ('config.menuMode-' + mode) | translate }}</ng-template>
           <ng-template #item let-mode>{{ ('config.menuMode-' + mode) | translate }}</ng-template>

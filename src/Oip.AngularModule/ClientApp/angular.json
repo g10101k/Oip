@@ -107,7 +107,6 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "projects/oip/src/test.ts",
             "polyfills": [
               "zone.js",
               "zone.js/testing"
@@ -116,7 +115,6 @@
             "karmaConfig": "projects/oip/karma.conf.js",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "projects/oip/src/favicon.ico",
               "projects/oip/src/assets"
             ],
             "styles": [
@@ -129,7 +127,8 @@
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "lintFilePatterns": [
-              "projects/**"
+              "projects/*/src/**/*.ts",
+              "projects/*/src/**/*.html"
             ]
           },
           "configurations": {

@@ -6,29 +6,29 @@
 
   @if (customization(); as assets) {
     <form class="flex min-w-0 flex-1 flex-col gap-4" (ngSubmit)="save()">
-      <p-tabs value="palette" class="flex-1">
+      <p-tabs class="flex-1" value="palette">
         <p-tablist>
-          <p-tab value="palette" class="!px-2 sm:!px-4">
-            <i class="pi pi-palette" aria-hidden="true"></i>
+          <p-tab class="!px-2 sm:!px-4" value="palette">
+            <i aria-hidden="true" class="pi pi-palette"></i>
             {{ "customization.paletteTab" | translate }}
           </p-tab>
-          <p-tab value="css" class="!px-2 sm:!px-4">
-            <i class="pi pi-file-edit" aria-hidden="true"></i>
+          <p-tab class="!px-2 sm:!px-4" value="css">
+            <i aria-hidden="true" class="pi pi-file-edit"></i>
             CSS
           </p-tab>
-          <p-tab value="javascript" class="!px-2 sm:!px-4">
-            <i class="pi pi-code" aria-hidden="true"></i>
+          <p-tab class="!px-2 sm:!px-4" value="javascript">
+            <i aria-hidden="true" class="pi pi-code"></i>
             JavaScript
           </p-tab>
-          <p-tab value="logo" class="!px-2 sm:!px-4">
-            <i class="pi pi-image" aria-hidden="true"></i>
+          <p-tab class="!px-2 sm:!px-4" value="logo">
+            <i aria-hidden="true" class="pi pi-image"></i>
             {{ "customization.logoTab" | translate }}
           </p-tab>
         </p-tablist>
 
         <p-tabpanels class="mt-4 grid min-h-72 flex-1 rounded-border border border-surface !p-3 sm:!p-4">
           <p-tabpanel value="palette">
-            <app-configurator [palette]="assets.palette" [disabled]="busy()"
+            <app-configurator [disabled]="busy()" [palette]="assets.palette"
               (paletteChange)="updateAssets({ palette: $event })" />
           </p-tabpanel>
           <p-tabpanel value="css">
@@ -38,23 +38,23 @@
                   {{ "customization.cssTitle" | translate }}
                   <code class="ml-1 text-xs font-normal text-muted-color">customer.css</code>
                 </label>
-                <p id="customer-css-description" class="text-sm text-muted-color">
+                <p class="text-sm text-muted-color" id="customer-css-description">
                   {{ "customization.cssDescription" | translate }}
                 </p>
               </div>
               <textarea
+                aria-describedby="customer-css-description"
+                class="w-full flex-auto !font-mono"
                 id="customer-css"
                 name="css"
                 pTextarea
-                class="w-full flex-auto !font-mono"
                 rows="8"
+                spellcheck="false"
                 wrap="off"
-                aria-describedby="customer-css-description"
+                [disabled]="busy()"
                 [maxlength]="maxTextLength"
                 [ngModel]="assets.css"
-                (ngModelChange)="updateAssets({ css: $event })"
-                [disabled]="busy()"
-                spellcheck="false"></textarea>
+                (ngModelChange)="updateAssets({ css: $event })"></textarea>
             </div>
           </p-tabpanel>
 
@@ -62,24 +62,24 @@
             <div class="flex h-full flex-col gap-3">
               <div class="flex flex-col gap-1">
                 <label class="font-semibold" for="customer-script">JavaScript</label>
-                <p id="customer-script-description" class="flex items-start gap-2 text-sm text-muted-color">
-                  <i class="pi pi-exclamation-triangle mt-0.5 text-primary" aria-hidden="true"></i>
+                <p class="flex items-start gap-2 text-sm text-muted-color" id="customer-script-description">
+                  <i aria-hidden="true" class="pi pi-exclamation-triangle mt-0.5 text-primary"></i>
                   {{ "customization.scriptDescription" | translate }}
                 </p>
               </div>
               <textarea
+                aria-describedby="customer-script-description"
+                class="w-full flex-auto !font-mono"
                 id="customer-script"
                 name="javaScript"
                 pTextarea
-                class="w-full flex-auto !font-mono"
                 rows="8"
+                spellcheck="false"
                 wrap="off"
-                aria-describedby="customer-script-description"
+                [disabled]="busy()"
                 [maxlength]="maxTextLength"
                 [ngModel]="assets.javaScript"
-                (ngModelChange)="updateAssets({ javaScript: $event })"
-                [disabled]="busy()"
-                spellcheck="false"></textarea>
+                (ngModelChange)="updateAssets({ javaScript: $event })"></textarea>
             </div>
           </p-tabpanel>
 
@@ -118,27 +118,27 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <input
                     #logoInput
-                    type="file"
                     accept=".png,.svg,image/png,image/svg+xml"
                     hidden
+                    type="file"
                     [disabled]="busy()"
                     (change)="selectLogo(logoInput)"/>
                   <p-button
-                    type="button"
                     severity="secondary"
-                    [outlined]="true"
+                    type="button"
+                    [disabled]="busy()"
                     [label]="
                       (assets.logoBase64 ? 'customization.replaceLogo' : 'customization.chooseLogo') | translate
                     "
-                    [disabled]="busy()"
+                    [outlined]="true"
                     (onClick)="logoInput.click()"/>
                   @if (assets.logoBase64) {
                     <p-button
-                      type="button"
                       severity="secondary"
-                      [text]="true"
-                      [label]="'customization.resetLogo' | translate"
+                      type="button"
                       [disabled]="busy()"
+                      [label]="'customization.resetLogo' | translate"
+                      [text]="true"
                       (onClick)="updateAssets({ logoBase64: null  })"/>
                   }
                 </div>
@@ -155,7 +155,7 @@
                   class="w-full max-w-72 rounded-border border border-surface bg-emphasis px-2 pt-2"
                   role="img"
                   [attr.aria-label]="'customization.faviconPreview' | translate">
-                  <div class="mb-2 flex gap-1" aria-hidden="true">
+                  <div aria-hidden="true" class="mb-2 flex gap-1">
                     <span class="h-1.5 w-1.5 rounded-full bg-surface-300 dark:bg-surface-600"></span>
                     <span class="h-1.5 w-1.5 rounded-full bg-surface-300 dark:bg-surface-600"></span>
                     <span class="h-1.5 w-1.5 rounded-full bg-surface-300 dark:bg-surface-600"></span>
@@ -163,10 +163,10 @@
                   <div
                     class="flex w-36 max-w-full items-center gap-2 rounded-t-md bg-surface-0 px-2 py-1 dark:bg-surface-900">
                     <img
+                      alt=""
                       class="h-4 w-4 object-contain"
                       [class]="assets.faviconBase64 ? '' : 'dark:invert'"
-                      [src]="faviconPreview()"
-                      alt=""/>
+                      [src]="faviconPreview()"/>
                     <span>OIP</span>
                   </div>
                 </div>
@@ -174,28 +174,28 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <input
                     #faviconInput
-                    type="file"
                     accept=".png,.ico,.svg"
                     hidden
+                    type="file"
                     [disabled]="busy()"
                     (change)="selectFavicon(faviconInput)"/>
                   <p-button
-                    type="button"
                     severity="secondary"
-                    [outlined]="true"
+                    type="button"
+                    [disabled]="busy()"
                     [label]="
                       (assets.faviconBase64 ? 'customization.replaceFavicon' : 'customization.chooseFavicon')
                         | translate
                     "
-                    [disabled]="busy()"
+                    [outlined]="true"
                     (onClick)="faviconInput.click()"/>
                   @if (assets.faviconBase64) {
                     <p-button
-                      type="button"
                       severity="secondary"
-                      [text]="true"
-                      [label]="'customization.resetFavicon' | translate"
+                      type="button"
                       [disabled]="busy()"
+                      [label]="'customization.resetFavicon' | translate"
+                      [text]="true"
                       (onClick)="updateAssets({ faviconBase64: null })"/>
                   }
                 </div>
@@ -208,12 +208,12 @@
 
       <footer class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-col gap-1">
-          <span role="status" class="text-sm font-medium" [class.text-primary]="hasChanges()">
+          <span class="text-sm font-medium" role="status" [class.text-primary]="hasChanges()">
             {{ (hasChanges() ? "customization.unsaved" : "customization.upToDate") | translate }}
           </span>
           <span class="text-sm text-muted-color">{{ "customization.reloadHint" | translate }}</span>
         </div>
-        <p-button type="submit" [label]="'customization.save' | translate" [disabled]="busy() || !hasChanges()"/>
+        <p-button type="submit" [disabled]="busy() || !hasChanges()" [label]="'customization.save' | translate"/>
       </footer>
     </form>
   } @else if (busy()) {

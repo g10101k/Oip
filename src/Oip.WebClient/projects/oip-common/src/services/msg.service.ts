@@ -14,7 +14,7 @@ export class MsgService {
     this.messageService.add(msg);
   }
 
-  success(detail: any, summary: any = this.translate.instant('msgService.success'), life: number = this.lifetime) {
+  success(detail: string, summary: string = this.translate.instant('msgService.success'), life: number = this.lifetime) {
     this.messageService.add({
       severity: 'success',
       summary: summary,
@@ -23,7 +23,7 @@ export class MsgService {
     });
   }
 
-  info(detail: any, summary: any = this.translate.instant('msgService.info'), life: number = this.lifetime) {
+  info(detail: string, summary: string = this.translate.instant('msgService.info'), life: number = this.lifetime) {
     this.messageService.add({
       severity: 'info',
       summary: summary,
@@ -32,7 +32,7 @@ export class MsgService {
     });
   }
 
-  warn(detail: any, summary: any = this.translate.instant('msgService.warn'), life: number = this.lifetime) {
+  warn(detail: string, summary: string = this.translate.instant('msgService.warn'), life: number = this.lifetime) {
     this.messageService.add({
       severity: 'warn',
       summary: summary,
@@ -41,18 +41,19 @@ export class MsgService {
     });
   }
 
-  error(detail: any, summary: any = this.translate.instant('msgService.error'), life: number = this.lifetime) {
+  error(detail: unknown, summary: string = this.translate.instant('msgService.error'), life: number = this.lifetime) {
+    let message: string;
     if (detail instanceof HttpErrorResponse) {
       summary = `Error: ${detail.status} ${detail.statusText}`;
-      detail = this.extractErrorMessage(detail, `${detail.name} \r\n ${detail.message}`);
+      message = this.extractErrorMessage(detail, `${detail.name} \r\n ${detail.message}`);
     } else {
-      detail = this.extractErrorMessage(detail, detail?.toString?.() ?? this.translate.instant('msgService.error'));
+      message = this.extractErrorMessage(detail, detail?.toString?.() ?? this.translate.instant('msgService.error'));
     }
 
     this.messageService.add({
       severity: 'error',
       summary: summary,
-      detail: detail,
+      detail: message,
       life: life
     });
   }
@@ -138,7 +139,7 @@ export class MsgService {
     this.error(this.extractErrorMessage(error, fallback), summary, life);
   }
 
-  contrast(detail: any, summary: any = this.translate.instant('msgService.error'), life: number = this.lifetime) {
+  contrast(detail: string, summary: string = this.translate.instant('msgService.error'), life: number = this.lifetime) {
     this.messageService.add({
       severity: 'contrast',
       summary: summary,
@@ -147,7 +148,7 @@ export class MsgService {
     });
   }
 
-  secondary(detail: any, summary: any = this.translate.instant('msgService.secondary'), life: number = this.lifetime) {
+  secondary(detail: string, summary: string = this.translate.instant('msgService.secondary'), life: number = this.lifetime) {
     this.messageService.add({
       severity: 'secondary',
       summary: summary,
