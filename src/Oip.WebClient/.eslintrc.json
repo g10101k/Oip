@@ -1,6 +1,7 @@
 {
   "root": true,
   "ignorePatterns": [
+    "projects/oip/src/api/data-contracts.ts",
     "*.json",
     "*.scss",
     "*.md",
@@ -40,7 +41,7 @@
           "error",
           {
             "type": "attribute",
-            "prefix": "app",
+            "prefix": ["app", "oip"],
             "style": "camelCase"
           }
         ]

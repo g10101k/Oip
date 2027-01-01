@@ -7,15 +7,7 @@
     "start": "run-script-os",
     "start:windows": "ng serve oip --port 50002 --ssl --ssl-cert \"..\\..\\.oip-devcontainer\\https\\oip.pem\" --ssl-key \"..\\..\\.oip-devcontainer\\https\\oip.key\"",
     "start:default": "ng serve oip --port 50002 --ssl --ssl-cert ../../.oip-devcontainer/https/oip.pem --ssl-key ../../.oip-devcontainer/https/oip.key",
-    "start:rtds": "run-script-os",
-    "start:rtds:windows": "ng serve oip-rtds --port 50003 --ssl --ssl-cert \"..\\..\\.oip-devcontainer\\https\\oip.pem\" --ssl-key \"..\\..\\.oip-devcontainer\\https\\oip.key\"",
-    "start:rtds:default": "ng serve oip-rtds --port 50003 --ssl --ssl-cert ../../.oip-devcontainer/https/oip.pem --ssl-key ../../.oip-devcontainer/https/oip.key",
-    "start:hil": "run-script-os",
-    "start:hil:windows": "ng serve oip-hil --port 50009 --ssl --ssl-cert \"..\\..\\.oip-devcontainer\\https\\oip.pem\" --ssl-key \"..\\..\\.oip-devcontainer\\https\\oip.key\"",
-    "start:hil:default": "ng serve oip-hil --port 50009 --ssl --ssl-cert ../../.oip-devcontainer/https/oip.pem --ssl-key ../../.oip-devcontainer/https/oip.key",
     "build:oip": "ng build oip",
-    "build:oip-rtds": "ng build oip-rtds",
-    "build:oip-hil": "ng build oip-hil",
     "build:oip-common": "ng build oip-common",
     "version:patch": "node scripts/bump-version.js patch",
     "version:minor": "node scripts/bump-version.js minor",
@@ -24,7 +16,11 @@
     "version:check": "node scripts/bump-version.js --check",
     "publish": "node scripts/publish-common.js",
     "test": "ng test",
-    "lint": "ng lint --fix || npx prettier --write projects/",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless --no-progress",
+    "lint": "ng lint oip",
+    "lint:fix": "ng lint oip --fix",
+    "format": "prettier --write projects/",
+    "format:check": "prettier --check projects/",
     "e2e": "ng e2e"
   },
   "private": true,
@@ -83,6 +79,12 @@
     "typescript-eslint": "8.44.1"
   },
   "overrides": {
-    "webpack": "~5.105.0"
+    "cross-spawn": "7.1.1",
+    "piscina": "5.3.2",
+    "proxy-addr": "2.0.8",
+    "shell-quote": "1.12.1",
+    "vite": "7.3.8",
+    "webpack": "~5.105.0",
+    "websocket-driver": "0.8.3"
   }
 }

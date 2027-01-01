@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RippleModule } from 'primeng/ripple';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -51,7 +51,7 @@ import { Product } from '../../../../api/product';
 export class RecentSalesWidgetComponent implements OnInit {
   products!: Product[];
 
-  constructor(private readonly productService: ProductService) {}
+  private readonly productService = inject(ProductService);
 
   ngOnInit() {
     this.productService.getProductsSmall().then((data) => (this.products = data));

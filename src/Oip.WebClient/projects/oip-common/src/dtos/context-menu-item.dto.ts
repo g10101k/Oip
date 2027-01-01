@@ -1,26 +1,19 @@
 import { IsActiveMatchOptions, Params, QueryParamsHandling } from '@angular/router';
+import { ModuleInstanceDto } from '../api/data-contracts';
 
-export interface ContextMenuItemDto {
-  moduleInstanceId: number;
-  isStart?: boolean;
-  isFolder?: boolean;
-  url: any;
-  class: string | string[] | Set<string> | { [p: string]: any } | null | undefined;
-  command: any;
-  disabled: boolean;
-  fragment: string | undefined;
-  icon: string | string[] | Set<string> | { [p: string]: any } | null | undefined;
-  items: ContextMenuItemDto[];
-  label: string;
-  preserveFragment: unknown;
-  queryParamsHandling: QueryParamsHandling | null | undefined;
-  routerLink: string;
-  routerLinkActiveOptions: { exact: boolean } | IsActiveMatchOptions;
-  visible: boolean;
-  skipLocationChange: unknown;
-  queryParams: Params | null | undefined;
-  target: string;
-  state: { [p: string]: any } | undefined;
-  replaceUrl: unknown;
-  badgeClass: string;
+export interface ContextMenuItemDto extends ModuleInstanceDto {
+  class?: string | string[] | Set<string> | Record<string, boolean> | null;
+  command?: (event: { originalEvent: Event; item: ContextMenuItemDto }) => void;
+  disabled?: boolean;
+  fragment?: string;
+  items?: ContextMenuItemDto[] | null;
+  preserveFragment?: boolean;
+  queryParamsHandling?: QueryParamsHandling | null;
+  routerLinkActiveOptions?: { exact: boolean } | IsActiveMatchOptions;
+  visible?: boolean;
+  skipLocationChange?: boolean;
+  queryParams?: Params | null;
+  state?: Record<string, unknown>;
+  replaceUrl?: boolean;
+  badgeClass?: string;
 }

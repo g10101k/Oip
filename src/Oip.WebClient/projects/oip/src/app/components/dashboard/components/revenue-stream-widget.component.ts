@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import type { ChartData, ChartOptions } from 'chart.js';
 import { ChartModule } from 'primeng/chart';
 import { debounceTime, Subscription } from 'rxjs';
 import { LayoutService } from 'oip-common';
@@ -15,9 +16,9 @@ import { LayoutService } from 'oip-common';
 export class RevenueStreamWidgetComponent implements OnInit, OnDestroy {
   protected layoutService = inject(LayoutService);
 
-  chartData: any;
+  chartData: ChartData<'bar'>;
 
-  chartOptions: any;
+  chartOptions: ChartOptions<'bar'>;
 
   subscription!: Subscription;
 
@@ -87,9 +88,9 @@ export class RevenueStreamWidgetComponent implements OnInit, OnDestroy {
           ticks: {
             color: textMutedColor
           },
+          border: { color: 'transparent' },
           grid: {
-            color: 'transparent',
-            borderColor: 'transparent'
+            color: 'transparent'
           }
         },
         y: {
@@ -97,9 +98,9 @@ export class RevenueStreamWidgetComponent implements OnInit, OnDestroy {
           ticks: {
             color: textMutedColor
           },
+          border: { color: 'transparent' },
           grid: {
             color: borderColor,
-            borderColor: 'transparent',
             drawTicks: false
           }
         }

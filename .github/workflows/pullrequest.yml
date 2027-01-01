@@ -1,33 +1,76 @@
-# This workflow will build a .NET project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
-
-name: Pull request to main 
+name: Pull request to main
 
 on:
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pullrequest-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: .NET build and unit tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v3
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Restore dependencies
-        run: dotnet restore ./src/Oip.sln
+      - name: Restore and audit direct and transitive dependencies
+        run: dotnet restore src/Oip.sln -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
       - name: Build
-        run: dotnet build ./src/Oip.sln --no-restore
-      #    - name: Test
-      #      run: dotnet test --no-build --verbosity normal
+        run: dotnet build src/Oip.sln -c Release --no-restore
+      - name: Backend tests
+        run: dotnet test src/Oip.Test -c Release --no-build
+      - name: CLI tests
+        run: dotnet test src/Oip.Cli.Test -c Release --no-build
+
+  integration:
+    name: PostgreSQL and SQL Server integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test src/Oip.IntegrationTest -c Release
+
+  frontend:
+    name: Angular (${{ matrix.directory }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        directory: [src/Oip.WebClient, src/Oip.AngularModule/ClientApp]
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.directory }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:ci
+      - run: npm run build:oip-common
+        if: matrix.directory == 'src/Oip.WebClient'
+      - run: npm run build:oip
 
   secret-scan:
     name: Secret scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Install gitleaks
         env:
           GITLEAKS_VERSION: 8.30.1

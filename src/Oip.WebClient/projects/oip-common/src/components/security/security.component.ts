@@ -20,7 +20,7 @@ export const MODULE_ACCESS_CONTROL_API = 'module-access-control';
   standalone: true,
   imports: [ObjectAclEditorComponent],
   template: `
-    @if (id() != null) {
+    @if (id() !== undefined && id() !== null) {
       <div class="card">
         <oip-object-acl-editor
           [apiBase]="apiBase"

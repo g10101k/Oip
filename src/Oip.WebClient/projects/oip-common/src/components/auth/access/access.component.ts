@@ -19,10 +19,10 @@ import ru from './l10n/access.ru.json';
         [attr.aria-label]="'access.errorCode' | translate">
         <span aria-hidden="true">4</span>
         <span
+          aria-hidden="true"
           class="relative mx-[0.04em] flex size-[0.74em] items-center justify-center rounded-full border-[0.1em] border-current"
-          style="background: color-mix(in srgb, var(--primary-color), transparent 90%)"
-          aria-hidden="true">
-          <logo style="--logo-max-width: 0.4em; --logo-max-height: 0.4em" class="w-full" />
+          style="background: color-mix(in srgb, var(--primary-color), transparent 90%)">
+          <logo class="w-full" style="--logo-max-width: 0.4em; --logo-max-height: 0.4em" />
           <span
             class="absolute -right-[0.14em] -bottom-[0.14em] flex size-[0.3em] items-center justify-center rounded-full bg-primary text-primary-contrast ring-[0.04em] ring-surface-0 dark:ring-surface-950">
             <i class="pi pi-lock !text-[0.13em]"></i>
@@ -36,15 +36,15 @@ import ru from './l10n/access.ru.json';
       <p class="mb-8 max-w-md text-surface-600 dark:text-surface-200">{{ 'access.message' | translate }}</p>
       <div class="flex flex-wrap justify-center gap-3">
         <p-button
-          id="oip-app-access-go-back-button"
           icon="pi pi-arrow-left"
+          id="oip-app-access-go-back-button"
           severity="secondary"
-          [outlined]="true"
           [label]="'access.back' | translate"
+          [outlined]="true"
           (onClick)="goBack()" />
         <p-button
-          id="oip-app-access-go-to-dashboard-button"
           icon="pi pi-home"
+          id="oip-app-access-go-to-dashboard-button"
           routerLink="/"
           [label]="'access.button' | translate" />
       </div>

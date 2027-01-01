@@ -11,7 +11,7 @@ export class SecurePipe implements PipeTransform {
   private readonly http = inject(HttpClient);
   private readonly sanitizer = inject(DomSanitizer);
 
-  transform(url: any): Observable<SafeUrl> {
+  transform(url: string): Observable<SafeUrl> {
     return this.http
       .get(url, { responseType: 'blob' })
       .pipe(map((val) => this.sanitizer.bypassSecurityTrustUrl(URL.createObjectURL(val))));

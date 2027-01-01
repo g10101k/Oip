@@ -33,8 +33,8 @@ type PrimeIconOption = {
   template: `
     <p-dialog
       header="{{ 'menuItemEditDialogComponent.header' | translate }}"
-      [modal]="true"
       [breakpoints]="{ '960px': '95vw' }"
+      [modal]="true"
       [style]="{ width: '56rem' }"
       [(visible)]="visible"
       (keydown.enter)="onEnter($event)">
@@ -66,8 +66,8 @@ type PrimeIconOption = {
       @if (isLink) {
         <div class="flex items-center gap-4 mb-4">
           <label class="font-semibold w-1/3" for="oip-menu-item-edit-url">URL</label>
-          <input id="oip-menu-item-edit-url" class="flex-auto" pInputText type="url"
-            maxlength="1024" placeholder="https://example.com" [(ngModel)]="item.url" />
+          <input class="flex-auto" id="oip-menu-item-edit-url" maxlength="1024" pInputText
+            placeholder="https://example.com" type="url" [(ngModel)]="item.url" />
         </div>
       }
       <div class="flex items-center gap-4 mb-4">

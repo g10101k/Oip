@@ -128,7 +128,7 @@ import ru from './l10n/topbar.ru.json';
     </div>`,
   providers: [ConfirmationService]
 })
-export class AppTopbar {
+export class AppTopbarComponent {
   private readonly translations = provideTranslations({ en, ru });
 
   securityService = inject(SecurityService);

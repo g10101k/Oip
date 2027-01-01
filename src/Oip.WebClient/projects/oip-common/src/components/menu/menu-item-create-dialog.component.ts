@@ -69,8 +69,8 @@ type PrimeIconOption = {
       @if (isLink) {
         <div class="flex items-center gap-4 mb-4">
           <label class="font-semibold w-1/3" for="oip-menu-item-create-url">URL</label>
-          <input id="oip-menu-item-create-url" class="flex-auto" pInputText type="url"
-            maxlength="1024" placeholder="https://example.com" [(ngModel)]="url" />
+          <input class="flex-auto" id="oip-menu-item-create-url" maxlength="1024" pInputText
+            placeholder="https://example.com" type="url" [(ngModel)]="url" />
         </div>
       }
       <div class="flex items-center gap-4 mb-4">
@@ -135,7 +135,7 @@ export class MenuItemCreateDialogComponent implements OnInit {
       value: icon
     }))
     .sort((left, right) => left.label.localeCompare(right.label));
-  selectModule: any;
+  selectModule: ModuleKeyValueDto['key'];
   label: string;
   selectIcon: string = MenuItemCreateDialogComponent.defaultIcon;
   saving = false;

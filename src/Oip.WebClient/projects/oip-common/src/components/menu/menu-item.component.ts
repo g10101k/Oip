@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostBinding, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router, RouterLinkActive, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -6,7 +6,7 @@ import { LayoutService } from '../../services/app.layout.service';
 import { MenuService } from '../../services/app.menu.service';
 import { RippleModule } from 'primeng/ripple';
 import { NgClass } from '@angular/common';
-import { ConfirmationService, ContextMenuService, MenuItem, MenuItemCommandEvent, PrimeIcons } from 'primeng/api';
+import { ConfirmationService, MenuItem, PrimeIcons } from 'primeng/api';
 import { MenuItemCreateDialogComponent } from './menu-item-create-dialog.component';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 import { MsgService } from '../../services/msg.service';
@@ -146,11 +146,10 @@ export class MenuItemComponent implements OnInit, OnDestroy {
 
   protected key: string = '';
 
-  constructor(
-    private readonly cd: ChangeDetectorRef,
-    public router: Router,
-    private readonly menuService: MenuService
-  ) {
+  readonly router = inject(Router);
+  private readonly menuService = inject(MenuService);
+
+  constructor() {
     this.subscriptions.push(
       this.menuService.menuSource$.subscribe((value) => {
         Promise.resolve(null).then(() => {
@@ -168,7 +167,7 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     );
 
     this.subscriptions.push(
-      this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((params) => {
+      this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
         if (this.item.routerLink) {
           this.updateActiveStateFromRoute();
         }
@@ -239,11 +238,11 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     this.subscriptions.map((s) => s.unsubscribe());
   }
 
-  private newClick(e: MenuItemCommandEvent) {
+  private newClick() {
     this.menuItemCreateDialogComponent.showDialog();
   }
 
-  onContextMenu($event: MouseEvent, item: any) {
+  onContextMenu($event: MouseEvent, item: ContextMenuItemDto) {
     const startModuleItems = this.getStartModuleItems(item);
     // Choosing a start page is available to every user, the rest of the menu is administrative.
     if (!this.securityService.isAdmin()) {
@@ -270,14 +269,14 @@ export class MenuItemComponent implements OnInit, OnDestroy {
       {
         label: this.localization.new,
         icon: PrimeIcons.PLUS,
-        command: (event) => this.newClick(event),
+        command: () => this.newClick(),
         // Only a folder can have child items.
         visible: !!item.isFolder
       },
       {
         label: this.localization.edit,
         icon: PrimeIcons.FILE_EDIT,
-        command: (event) => this.editClick(event)
+        command: () => this.editClick()
       },
       {
         label: this.localization.copy,
@@ -290,13 +289,13 @@ export class MenuItemComponent implements OnInit, OnDestroy {
       {
         label: this.localization.delete,
         icon: PrimeIcons.TRASH,
-        command: (event) => this.deleteItem(event)
+        command: () => this.deleteItem()
       },
       { separator: true, visible: this.hasVisibleNext(item) || this.hasVisiblePrev(item) },
       {
         label: this.localization.moveUp,
         icon: PrimeIcons.ANGLE_UP,
-        command: (event) => {
+        command: () => {
           this.moveUp(item);
           $event.stopPropagation();
           $event.preventDefault();
@@ -306,7 +305,7 @@ export class MenuItemComponent implements OnInit, OnDestroy {
       {
         label: this.localization.moveDown,
         icon: PrimeIcons.ANGLE_DOWN,
-        command: (event) => {
+        command: () => {
           this.moveDown(item);
           $event.stopPropagation();
           $event.preventDefault();
@@ -360,7 +359,7 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     await this.menuService.loadMenu();
   }
 
-  private deleteItem(event: MenuItemCommandEvent) {
+  private deleteItem() {
     this.confirmationService.confirm({
       header: this.localization.deleteItemConfirmHeader,
       message: this.localization.deleteItemConfirmMessage,
@@ -384,23 +383,23 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     });
   }
 
-  private editClick(event: MenuItemCommandEvent) {
+  private editClick() {
     this.menuItemEditDialogComponent.showDialog().then();
   }
 
-  moveUp(currentItem: any) {
+  moveUp(currentItem: ModuleInstanceDto) {
     const items = this.getItems(currentItem);
     const currentIndex = items.findIndex((item) => item.moduleInstanceId === currentItem.moduleInstanceId);
 
     if (currentIndex > 0) {
       const prevVisibleItem = this.findPrevVisibleItem(items, currentIndex);
-      if (prevVisibleItem !== null) {
+      if (prevVisibleItem !== -1) {
         this.swapItems(items[currentIndex], items[prevVisibleItem]);
       }
     }
   }
 
-  moveDown(currentItem: any) {
+  moveDown(currentItem: ModuleInstanceDto) {
     const items = this.getItems(currentItem);
     const currentIndex = items.findIndex((item) => item.moduleInstanceId === currentItem.moduleInstanceId);
 
@@ -412,7 +411,7 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  private findPrevVisibleItem(items: any[], currentIndex: number): number {
+  private findPrevVisibleItem(items: ContextMenuItemDto[], currentIndex: number): number {
     for (let i = currentIndex - 1; i >= 0; i--) {
       if (items[i].visible !== false) {
         return i;
@@ -421,7 +420,7 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     return -1;
   }
 
-  private findNextVisibleIndex(items: any[], currentIndex: number): number {
+  private findNextVisibleIndex(items: ContextMenuItemDto[], currentIndex: number): number {
     for (let i = currentIndex + 1; i < items.length; i++) {
       if (items[i].visible !== false) {
         return i;
@@ -430,7 +429,7 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     return -1;
   }
 
-  private swapItems(firstModule: any, secondModule: any) {
+  private swapItems(firstModule: ModuleInstanceDto, secondModule: ModuleInstanceDto) {
     const items = this.getItems(firstModule);
 
     const firstIndex = items.findIndex((item) => item.moduleInstanceId === firstModule.moduleInstanceId);
@@ -446,13 +445,13 @@ export class MenuItemComponent implements OnInit, OnDestroy {
       .then();
   }
 
-  hasVisiblePrev(currentItem: any): boolean {
+  hasVisiblePrev(currentItem: ModuleInstanceDto): boolean {
     const items = this.getItems(currentItem);
     const currentIndex = items.findIndex((item) => item.moduleInstanceId == currentItem.moduleInstanceId);
     return this.findPrevVisibleItem(items, currentIndex) !== -1;
   }
 
-  private getItems(currentItem: any): ModuleInstanceDto[] {
+  private getItems(currentItem: ModuleInstanceDto): ModuleInstanceDto[] {
     if (!currentItem.parentId) {
       return this.menuService.menu;
     }
@@ -475,7 +474,7 @@ export class MenuItemComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  hasVisibleNext(currentItem: any): boolean {
+  hasVisibleNext(currentItem: ModuleInstanceDto): boolean {
     const items = this.getItems(currentItem);
     const currentIndex = items.findIndex((item) => item.moduleInstanceId == currentItem.moduleInstanceId);
     return this.findNextVisibleIndex(items, currentIndex) !== -1;

@@ -22,6 +22,8 @@
         <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore"/>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
         <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions"/>
+        <!-- Pin the patched version while IdentityModel still brings in 10.0.2. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer"/>
         <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens"/>
         <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect"/>

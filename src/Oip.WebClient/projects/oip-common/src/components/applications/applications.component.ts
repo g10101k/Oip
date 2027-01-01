@@ -64,11 +64,11 @@ interface ApplicationTableItem extends ApplicationRegistryItemDto {
     <p-confirmDialog></p-confirmDialog>
     @if (securityApplication?.applicationRegistryItemId; as objectId) {
       <p-dialog
+        [draggable]="false"
         [header]="('applications.security' | translate) + ' — ' + securityApplication.displayName"
         [modal]="true"
-        [(visible)]="securityDialogVisible"
-        [draggable]="false"
         [style]="{ width: '48rem', maxWidth: '95vw' }"
+        [(visible)]="securityDialogVisible"
         (onHide)="securityApplication = null">
         <oip-object-acl-editor
           apiBase="applications/access-control"
@@ -91,40 +91,40 @@ interface ApplicationTableItem extends ApplicationRegistryItemDto {
               <div class="flex items-center gap-1 w-full md:w-auto">
                 <p-button
                   icon="pi pi-refresh"
+                  id="oip-applications-refresh"
                   rounded="true"
                   severity="secondary"
                   text="true"
                   tooltipPosition="bottom"
-                  id="oip-applications-refresh"
-                  [loading]="loading"
                   [disabled]="activeRowAction"
+                  [loading]="loading"
                   [pTooltip]="'applications.refreshTooltip' | translate"
                   (onClick)="refreshAction()"></p-button>
                 <p-button
                   icon="pi pi-plus"
+                  id="oip-applications-add"
                   rounded="true"
                   severity="success"
                   text="true"
                   tooltipPosition="bottom"
-                  id="oip-applications-add"
                   [disabled]="loading || activeRowAction"
                   [pTooltip]="'applications.add' | translate"
                   (onClick)="beginCreateApplication()"></p-button>
                 <input
                   class="w-full md:w-96"
+                  id="oip-applications-filter"
                   pInputText
                   type="text"
-                  id="oip-applications-filter"
                   [placeholder]="'applications.searchPlaceholder' | translate"
                   [(ngModel)]="globalFilter"
                   (ngModelChange)="applyGlobalFilter()" />
                 <p-button
                   icon="pi pi-filter-slash"
+                  id="oip-applications-clear-filter"
                   rounded="true"
                   severity="secondary"
                   text="true"
                   tooltipPosition="bottom"
-                  id="oip-applications-clear-filter"
                   [disabled]="!globalFilter"
                   [pTooltip]="'applications.clear' | translate"
                   (onClick)="clearFilters()"></p-button>
@@ -137,11 +137,11 @@ interface ApplicationTableItem extends ApplicationRegistryItemDto {
           class="mt-4"
           dataKey="code"
           sortField="order"
-          [sortOrder]="1"
+          [loading]="loading"
           [paginator]="true"
           [rows]="50"
-          [value]="visibleApplications"
-          [loading]="loading">
+          [sortOrder]="1"
+          [value]="visibleApplications">
           <ng-template pTemplate="header">
             <tr>
               <th pSortableColumn="code">
@@ -286,11 +286,11 @@ interface ApplicationTableItem extends ApplicationRegistryItemDto {
                       <p-button
                         icon="pi pi-shield"
                         rounded="true"
-                        text="true"
                         severity="secondary"
+                        text="true"
                         tooltipPosition="bottom"
-                        [disabled]="activeRowAction"
                         [ariaLabel]="'applications.security' | translate"
+                        [disabled]="activeRowAction"
                         [pTooltip]="'applications.security' | translate"
                         (onClick)="openSecurity(application)"></p-button>
                     }

@@ -12,39 +12,26 @@ namespace Oip.Notifications.Base.Services;
 /// </summary>
 public class ChannelService(IServiceProvider serviceProvider, ILogger<ChannelService> logger)
 {
-    private List<INotificationChannel>? _channels;
+    public List<INotificationChannel> Channels { get; } = CreateChannels(serviceProvider, logger);
 
-    /// <summary>
-    /// Gets the list of notification channels registered in the service
-    /// </summary>
-    public List<INotificationChannel> Channels
+    private static List<INotificationChannel> CreateChannels(IServiceProvider provider, ILogger logger)
     {
-        get
+        var channels = new List<INotificationChannel>();
+        var channelTypes = Assembly.GetExecutingAssembly().GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(INotificationChannel).IsAssignableFrom(t));
+        foreach (var type in channelTypes)
         {
-            if (_channels != null) return _channels;
-
-            _channels = [];
-            var assembly = Assembly.GetExecutingAssembly();
-
-            var channelTypes = assembly.GetTypes()
-                .Where(t => t is { IsClass: true, IsAbstract: false } &&
-                            typeof(INotificationChannel).IsAssignableFrom(t));
-            var scope = serviceProvider.CreateScope();
-            foreach (var type in channelTypes)
+            try
             {
-                try
-                {
-                    if (ActivatorUtilities.CreateInstance(scope.ServiceProvider, type) is INotificationChannel channel)
-                        _channels.Add(channel);
-                }
-                catch (Exception e)
-                {
-                    logger.LogError(e, "An error occured while creating channel: {Name}", type.Name);
-                }
+                channels.Add((INotificationChannel)ActivatorUtilities.CreateInstance(provider, type));
             }
-
-            return _channels;
+            catch (Exception e)
+            {
+                logger.LogError(e, "Error creating channel {Name}", type.Name);
+            }
         }
+
+        return channels;
     }
 
     /// <summary>
@@ -59,8 +46,19 @@ public class ChannelService(IServiceProvider serviceProvider, ILogger<ChannelSer
     public bool Notify(string channelCode, UserCacheDto user, string subject, string message, ImportanceLevel importanceLevel,
         Attachment[]? attachments = null)
     {
-        if (_channels == null) throw new InvalidOperationException("Channels is not initialized");
-        var channel = _channels.FirstOrDefault(c => c.Code == channelCode);
+        return Notify(channelCode, new NotificationDto
+        {
+            User = new UserInfoDto { UserId = user.UserId, Email = user.Email, Phone = user.Phone ?? string.Empty },
+            Subject = subject,
+            Message = message,
+            ImportanceLevel = importanceLevel,
+            Attachment = attachments ?? []
+        });
+    }
+
+    internal bool Notify(string channelCode, NotificationDto message)
+    {
+        var channel = Channels.FirstOrDefault(c => c.Code == channelCode);
 
         if (channel == null)
         {
@@ -70,25 +68,13 @@ public class ChannelService(IServiceProvider serviceProvider, ILogger<ChannelSer
 
         try
         {
-            channel.ProcessNotify(new NotificationDto()
-            {
-                User = new UserInfoDto()
-                {
-                    UserId = user.UserId,
-                    Email = user.Email,
-                    Phone = user.Phone ?? string.Empty,
-                },
-                Subject = subject,
-                Message = message,
-                ImportanceLevel = importanceLevel,
-                Attachment = attachments ?? []
-            });
+            channel.ProcessNotify(message);
             return true;
         }
         catch (Exception e)
         {
             logger.LogError(e, "An error occured while notifying user {UserId} through channel {ChannelCode}",
-                user.UserId, channelCode);
+                message.User.UserId, channelCode);
             return false;
         }
     }

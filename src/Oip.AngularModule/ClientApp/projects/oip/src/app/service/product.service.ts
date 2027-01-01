@@ -1,16 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Product } from '../api/product';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class ProductService {
-  http: HttpClient = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
-  getProductsSmall() {
-    return this.http
-      .get<any>('assets/demo/data/products-small.json')
-      .toPromise()
-      .then((res) => res.data as Product[])
-      .then((data) => data);
+  async getProductsSmall(): Promise<Product[]> {
+    const response = await firstValueFrom(this.http.get<{ data: Product[] }>('assets/demo/data/products-small.json'));
+    return response.data;
   }
 }

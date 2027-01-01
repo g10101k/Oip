@@ -88,8 +88,8 @@ interface SelectOption<TValue = string> {
                     severity="secondary"
                     text="true"
                     tooltipPosition="bottom"
-                    [loading]="loading"
                     [disabled]="activeRowAction"
+                    [loading]="loading"
                     [pTooltip]="'customer-module.content.refreshTooltip' | translate"
                     (onClick)="refreshAction()"></p-button>
                   <p-button
@@ -307,19 +307,19 @@ interface SelectOption<TValue = string> {
                     <p-button
                       icon="pi pi-check"
                       rounded="true"
-                      tooltipPosition="bottom"
-                      [pTooltip]="'customer-module.content.table.saveTooltip' | translate"
                       severity="success"
+                      tooltipPosition="bottom"
                       [disabled]="activeRowAction || !canEdit"
+                      [pTooltip]="'customer-module.content.table.saveTooltip' | translate"
                       [text]="true"
                       (onClick)="saveCustomer(customer)" />
                     <p-button
                       icon="pi pi-times"
                       rounded="true"
-                      tooltipPosition="bottom"
-                      [pTooltip]="'customer-module.content.table.cancelTooltip' | translate"
                       severity="secondary"
+                      tooltipPosition="bottom"
                       [disabled]="activeRowAction"
+                      [pTooltip]="'customer-module.content.table.cancelTooltip' | translate"
                       [text]="true"
                       (onClick)="cancelEdit(customer)" />
                   } @else {
@@ -327,17 +327,17 @@ interface SelectOption<TValue = string> {
                       icon="pi pi-pencil"
                       rounded="true"
                       tooltipPosition="bottom"
-                      [pTooltip]="'customer-module.content.table.editTooltip' | translate"
                       [disabled]="activeRowAction || !canEditRow(customer)"
+                      [pTooltip]="'customer-module.content.table.editTooltip' | translate"
                       [text]="true"
                       (onClick)="editCustomer(customer)" />
                     <p-button
                       icon="pi pi-trash"
                       rounded="true"
-                      tooltipPosition="bottom"
-                      [pTooltip]="'customer-module.content.table.deleteTooltip' | translate"
                       severity="danger"
+                      tooltipPosition="bottom"
                       [disabled]="activeRowAction || !canDeleteRow(customer)"
+                      [pTooltip]="'customer-module.content.table.deleteTooltip' | translate"
                       [text]="true"
                       (onClick)="deleteCustomer(customer)" />
                     @if (customer.rights?.includes('manage-acl')) {
@@ -382,9 +382,9 @@ interface SelectOption<TValue = string> {
               class="w-full md:w-80"
               optionLabel="name"
               optionValue="id"
+              [ngModel]="aclTarget?.objectId"
               [options]="manageableCategories"
               [placeholder]="'customer-module.content.table.category' | translate"
-              [ngModel]="aclTarget?.objectId"
               (ngModelChange)="selectCategoryRights($event)" />
           </div>
         }

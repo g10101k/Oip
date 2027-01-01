@@ -72,7 +72,7 @@ const contextChangeEventName = 'oip:context-change';
                 {{ 'external-module-example-module.settings.dayCount' | translate }}
               </label>
               <div class="col-span-12 md:col-span-10">
-                <input id="dayCount" pInputText type="number" min="1" [(ngModel)]="settings.dayCount"/>
+                <input id="dayCount" min="1" pInputText type="number" [(ngModel)]="settings.dayCount"/>
               </div>
             </div>
             <div class="flex justify-end">

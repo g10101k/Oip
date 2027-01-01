@@ -73,12 +73,12 @@ interface WeatherModuleLocalSettings {
             class="mt-4"
             dataKey="date"
             sortField="date"
-            [sortOrder]="1"
+            [globalFilterFields]="['summary']"
+            [loading]="loading"
             [paginator]="true"
             [rows]="20"
-            [globalFilterFields]="['summary']"
+            [sortOrder]="1"
             [value]="data"
-            [loading]="loading"
             (onFilter)="onFilter()">
             <ng-template pTemplate="header">
               <tr>

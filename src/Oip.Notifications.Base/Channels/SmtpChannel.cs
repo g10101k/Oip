@@ -1,7 +1,5 @@
-using System.ComponentModel;
 using System.Net;
 using System.Net.Mail;
-using System.Security.Cryptography;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Oip.Base.Services;
@@ -9,16 +7,32 @@ using Oip.Base.Services;
 namespace Oip.Notifications.Base.Channels;
 
 /// <summary>
-/// A channel that sends notifications via SMTP email using configured mail settings and encryption services
+/// Queues mail for the single SMTP delivery worker.
 /// </summary>
-// ReSharper disable once UnusedType.Global
 public class SmtpChannel : INotificationChannel
 {
     private readonly ILogger<SmtpChannel> _logger;
     private readonly CryptService _cryptService;
     private readonly SmtpSettings _settings;
-    private readonly CancellationToken _stoppingToken = CancellationToken.None;
-    private bool _isProcessing;
+    private readonly SemaphoreSlim _available = new(0);
+    private readonly Lock _queueLock = new();
+
+    public SmtpChannel(ILogger<SmtpChannel> logger, CryptService cryptService, IConfiguration configuration)
+    {
+        _logger = logger;
+        _cryptService = cryptService;
+        _settings = configuration.GetSection("SmtpSettings").Get<SmtpSettings>() ?? new SmtpSettings();
+
+        if (string.IsNullOrWhiteSpace(_settings.MailFrom))
+            throw new ArgumentException("MailFrom is required in SmtpSettings");
+        if (string.IsNullOrWhiteSpace(_settings.SmtpHost))
+            throw new ArgumentException("SmtpHost is required in SmtpSettings");
+        if (_settings.RetryCount < 1 || _settings.ProcessingIntervalMs < 0)
+            throw new ArgumentException("RetryCount must be positive and ProcessingIntervalMs cannot be negative.");
+
+        MaxRetryCount = _settings.RetryCount;
+        IsEnable = _settings.IsEnable;
+    }
 
     /// <inheritdoc />
     public Queue<NotificationDto> Queue { get; set; } = new();
@@ -30,201 +44,111 @@ public class SmtpChannel : INotificationChannel
     public string Name { get; set; } = "Smtp client";
 
     /// <inheritdoc />
-    public int MaxRetryCount { get; set; } = 5;
-
-    /// <summary>
-    /// The action that processes notifications in the queue when invoked
-    /// </summary>
-    private Action ProcessQueueAction => async void () =>
-    {
-        try
-        {
-            while (Queue.TryPeek(out var message))
-            {
-                try
-                {
-                    await ProcessQueueInternal(message, _stoppingToken);
-                }
-                catch (Exception e)
-                {
-                    _logger.LogError(e, "Error in ProcessQueueAction");
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e, "Attempt to retrieve message from queue");
-        }
-        finally
-        {
-            _isProcessing = false;
-        }
-    };
-
-    private async Task ProcessQueueInternal(NotificationDto message, CancellationToken stoppingToken)
-    {
-        var retry = 1;
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try
-            {
-                _logger.LogTrace("Processing request {Subject} attempt #{Retry}", message.Subject, retry);
-
-                Notify(message);
-
-                _ = Queue.Dequeue();
-                return;
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-            catch (Exception ex) when (retry < _settings.RetryCount)
-            {
-                var delay = _settings.ProcessingIntervalMs * retry;
-                _logger.LogError(ex,
-                    "Error processing request {Subject}, attempt #{Retry} - next attempt in {Delay}ms",
-                    message.Subject, retry, delay);
-                await Task.Delay(delay, _stoppingToken);
-                retry++;
-            }
-            catch (Exception ex) when (retry == _settings.RetryCount)
-            {
-                _logger.LogError(ex,
-                    "Failed to send request {Subject}, message will be removed from queue",
-                    message.Subject);
-                _ = Queue.Dequeue();
-                return;
-            }
-        }
-    }
-
-    /// <summary>A channel that sends notifications via SMTP email using configured mail settings and encryption services</summary>
-    public SmtpChannel(ILogger<SmtpChannel> logger, CryptService cryptService, IConfiguration configuration)
-    {
-        _logger = logger;
-        _cryptService = cryptService;
-        _settings = configuration.GetSection("SmtpSettings").Get<SmtpSettings>() ?? new SmtpSettings();
-
-        // Settings validation
-        if (string.IsNullOrEmpty(_settings.MailFrom))
-            throw new ArgumentException("MailFrom is required in SmtpSettings");
-
-        if (string.IsNullOrEmpty(_settings.SmtpHost))
-            throw new ArgumentException("SmtpHost is required in SmtpSettings");
-    }
-
-    private void SendCompletedCallback(object sender, AsyncCompletedEventArgs e)
-    {
-        _logger.LogInformation("SendCompletedCallback");
-        ((SmtpClient)sender).Dispose();
-    }
+    public int MaxRetryCount { get; set; }
 
     /// <inheritdoc />
-    public bool IsEnable { get; set; } = true;
+    public bool IsEnable { get; set; }
 
     /// <inheritdoc />
-    public bool RequiresVerification { get; set; } = false;
+    public bool RequiresVerification { get; set; }
+
+    public void OpenChannel() { }
+
+    public void CloseChannel() { }
 
     /// <inheritdoc />
-    public void OpenChannel()
-    {
-        // Nothing do
-    }
-
-    /// <inheritdoc />
-    public void CloseChannel()
-    {
-        // Nothing do
-    }
-
-    private void Notify(NotificationDto notification)
-    {
-        var smtpClient = CreateSmtpClient();
-        var mail = new MailMessage(_settings.MailFrom, notification.User.Email)
-        {
-            Subject = notification.Subject,
-            Body = notification.Message,
-        };
-        foreach (var attachment in notification.Attachment)
-        {
-            mail.Attachments.Add(attachment);
-        }
-
-        try
-        {
-            smtpClient.Send(mail);
-            _logger.LogInformation("Email successfully sent: {Subject}", notification.Subject);
-        }
-        catch (SmtpException e)
-        {
-            _logger.LogError("SMTP error when sending email {Subject}: {StatusCode} {Message}", notification.Subject,
-                e.StatusCode,
-                e.Message);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError("General error when sending email {Subject}: {Message}", notification.Subject, e.Message);
-        }
-    }
-
-    private SmtpClient CreateSmtpClient()
-    {
-        var smtpClient = new SmtpClient
-        {
-            Host = _settings.SmtpHost,
-            Port = _settings.SmtpPort,
-            EnableSsl = _settings.EnableSsl
-        };
-
-        if (_settings.SmtpAuthenticationEnabled)
-        {
-            try
-            {
-                if (!string.IsNullOrEmpty(_settings.SmtpPassword))
-                {
-                    var decryptedPassword = _cryptService.Unprotect(_settings.SmtpPassword);
-                    if (string.IsNullOrEmpty(decryptedPassword))
-                    {
-                        _logger.LogError("Failed to decrypt SMTP password");
-                        throw new InvalidOperationException("Failed to decrypt SMTP password");
-                    }
-
-                    smtpClient.Credentials = new NetworkCredential(_settings.SmtpUser, decryptedPassword);
-                }
-                else
-                {
-                    _logger.LogError("SmtpPassword is empty, credentials cannot create");
-                }
-            }
-            catch (CryptographicException)
-            {
-                _settings.IsEnable = false;
-                _logger.LogError("Cannot decrypt password, email notification disabled");
-            }
-        }
-        else
-        {
-            smtpClient.UseDefaultCredentials = false;
-        }
-
-        smtpClient.SendCompleted += SendCompletedCallback;
-        return smtpClient;
-    }
-
-    /// <summary>
-    /// A simple calculator class that provides basic arithmetic operations.
-    /// </summary>
     public void ProcessNotify(NotificationDto message, CancellationToken cancellationToken = default)
     {
-        Queue.Enqueue(message);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!IsEnable)
+            throw new InvalidOperationException("SMTP notifications are disabled.");
 
-        if (_isProcessing) return;
+        lock (_queueLock)
+            Queue.Enqueue(message);
+        _available.Release();
+    }
 
-        _isProcessing = true;
-        _ = Task.Run(ProcessQueueAction, cancellationToken);
+    internal async Task<NotificationDto> DequeueAsync(CancellationToken cancellationToken)
+    {
+        await _available.WaitAsync(cancellationToken);
+        lock (_queueLock)
+            return Queue.Dequeue();
+    }
+
+    internal async Task<SmtpResult> SendAsync(NotificationDto notification, CancellationToken cancellationToken)
+    {
+        var retries = 0;
+        try
+        {
+            using var mail = new MailMessage(new MailAddress(_settings.MailFrom), new MailAddress(notification.User.Email))
+            {
+                Subject = notification.Subject,
+                Body = notification.Message
+            };
+            foreach (var attachment in notification.Attachment)
+                mail.Attachments.Add(attachment);
+
+            // RetryCount historically includes the first attempt.
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    await SendMailAsync(mail, cancellationToken);
+                    return new SmtpResult(retries, null);
+                }
+                catch (SmtpException ex) when (retries + 1 < MaxRetryCount && (int)ex.StatusCode < 500)
+                {
+                    retries++;
+                    _logger.LogWarning("SMTP attempt {Attempt} failed ({StatusCode}), retrying", retries, ex.StatusCode);
+                    await Task.Delay(TimeSpan.FromMilliseconds((long)_settings.ProcessingIntervalMs * retries),
+                        cancellationToken);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "SMTP delivery failed for user {UserId}", notification.User.UserId);
+            var error = ex is SmtpException smtp ? smtp.StatusCode.ToString() : ex.GetType().Name;
+            return new SmtpResult(retries, error);
+        }
+    }
+
+    protected virtual async Task SendMailAsync(MailMessage mail, CancellationToken cancellationToken)
+    {
+        using var client = new SmtpClient(_settings.SmtpHost, _settings.SmtpPort)
+        {
+            EnableSsl = _settings.EnableSsl
+        };
+        if (_settings.SmtpAuthenticationEnabled)
+        {
+            if (string.IsNullOrEmpty(_settings.SmtpPassword))
+                throw new InvalidOperationException("SMTP authentication requires a password.");
+            var password = _cryptService.Unprotect(_settings.SmtpPassword);
+            if (string.IsNullOrEmpty(password))
+                throw new InvalidOperationException("Cannot decrypt SMTP password.");
+            client.Credentials = new NetworkCredential(_settings.SmtpUser, password);
+        }
+
+        // SmtpClient.Timeout only applies to synchronous sends.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(client.Timeout);
+        try
+        {
+            await client.SendMailAsync(mail, timeout.Token);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested && timeout.IsCancellationRequested)
+        {
+            throw new SmtpException("SMTP send timed out.", ex);
+        }
     }
 }
+
+internal readonly record struct SmtpResult(int Retries, string? Error);
 
 internal class SmtpSettings
 {
@@ -235,7 +159,7 @@ internal class SmtpSettings
     public bool SmtpAuthenticationEnabled { get; set; } = true;
     public string SmtpUser { get; set; } = string.Empty;
     public string SmtpPassword { get; set; } = string.Empty;
-    public bool IsEnable { get; set; }
+    public bool IsEnable { get; set; } = true;
 
     public int RetryCount { get; set; } = 5;
 

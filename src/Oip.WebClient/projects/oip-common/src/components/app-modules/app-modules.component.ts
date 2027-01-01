@@ -51,23 +51,23 @@ L10nService.registerTranslations({ en, ru });
               <div class="flex items-center gap-1 flex-1">
                 <input
                   class="w-full"
+                  id="oip-app-modules-manifest-url"
                   pInputText
                   type="url"
-                  id="oip-app-modules-manifest-url"
                   [disabled]="registeringExternalModule"
                   [placeholder]="'app-modules.register.manifestUrlPlaceholder' | translate"
                   [(ngModel)]="externalModuleManifestUrl"
                   (keydown.enter)="registerExternalModule()" />
                 <p-button
                   icon="pi pi-plus"
+                  id="oip-app-modules-register"
                   rounded="true"
                   severity="success"
                   text="true"
                   tooltipPosition="bottom"
-                  id="oip-app-modules-register"
                   [disabled]="!canRegisterExternalModule"
-                  [pTooltip]="'app-modules.register.button' | translate"
                   [loading]="registeringExternalModule"
+                  [pTooltip]="'app-modules.register.button' | translate"
                   (onClick)="registerExternalModule()"></p-button>
               </div>
 
@@ -83,18 +83,18 @@ L10nService.registerTranslations({ en, ru });
                   (onClick)="refreshAction()"></p-button>
                 <input
                   class="w-full md:w-96"
+                  id="oip-app-modules-filter"
                   pInputText
                   type="text"
-                  id="oip-app-modules-filter"
                   [placeholder]="'app-modules.filterPlaceholder' | translate"
                   [(ngModel)]="moduleFilter" />
                 <p-button
                   icon="pi pi-filter-slash"
+                  id="oip-app-modules-clear-filter"
                   rounded="true"
                   severity="secondary"
                   text="true"
                   tooltipPosition="bottom"
-                  id="oip-app-modules-clear-filter"
                   [disabled]="!moduleFilter"
                   [pTooltip]="'app-modules.clearFilterTooltip' | translate"
                   (onClick)="moduleFilter = ''"></p-button>
@@ -106,11 +106,11 @@ L10nService.registerTranslations({ en, ru });
           class="mt-4"
           dataKey="moduleId"
           sortField="name"
-          [sortOrder]="1"
+          [loading]="loading"
           [paginator]="true"
           [rows]="100"
-          [value]="filteredModules"
-          [loading]="loading">
+          [sortOrder]="1"
+          [value]="filteredModules">
           <ng-template pTemplate="header">
             <tr>
               <th pSortableColumn="moduleId">
